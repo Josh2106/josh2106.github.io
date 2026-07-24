@@ -1,5 +1,34 @@
 [
   {
+    "title": "Context Window Visualizer",
+    "tagline": "Paste a prompt or drop a file and watch it fill the context window of seven current LLMs, with live token counts, RAG chunk math, and per-model cost.",
+    "emoji": "🪟",
+    "image": null,
+    "tags": ["JavaScript", "LLMs", "Context Engineering", "RAG", "vanilla JS"],
+    "links": {
+      "demo": "https://josh2106.github.io/context-window-visualizer/",
+      "code": "https://github.com/Josh2106/context-window-visualizer"
+    },
+    "featured": true,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "Context engineering — figuring out what actually fits in an LLM's context window, and what it costs to put it there — is one of the least visual parts of building with LLMs. This tool makes it visual: paste or drop any text and it estimates the token count client-side, then renders live fill bars for GPT-5.4, GPT-5.4 Pro, Claude Opus 4.6, Claude Sonnet 4.6, Gemini 3.1 Pro, DeepSeek V4, and Llama 4 Scout — each with real context limits and public per-token pricing. A RAG chunk simulator lets you set a chunk size and a reserved token budget for system prompt + history, then instantly see how many retrieval chunks your text becomes and whether each model's window can hold all of them.",
+    "highlights": [
+      "Calibrated client-side token estimator (blended chars/4, word+punctuation counting, whitespace-adjusted density) — tracks GPT-family tokenizers within a few percent, zero dependencies, zero network calls",
+      "Seven-model live comparison spanning 128K to 10M token context windows, with animated fill bars that shift teal → amber → red → overflow-hatched as usable window (context minus reserved budget) fills up",
+      "RAG chunk simulator: configurable chunk size + reserved-token slider instantly recomputes how many chunks a document becomes and whether each model's window holds them all",
+      "Drag-and-drop support for .txt/.md/.csv/.json/.log files, plus a built-in RAG-support-agent sample so the tool is instantly demoable",
+      "Fully static, zero-backend — runs entirely in the browser, nothing typed or dropped is ever sent anywhere"
+    ],
+    "metrics": [
+      { "label": "Models compared", "value": "7" },
+      { "label": "Context range", "value": "128K–10M" },
+      { "label": "Backend calls", "value": "0" },
+      { "label": "Dependencies", "value": "0" }
+    ],
+    "learnings": "The honest part of this build was admitting the token estimator isn't a real tokenizer — so the UI says so, upfront, rather than presenting a heuristic as ground truth. Building the RAG chunk simulator also clarified something non-obvious: 'does it fit' isn't just about context size, it's about context size minus whatever you're already spending on system prompt and conversation history, which is the number that actually matters in production."
+  },
+  {
     "title": "Synapse — Neural Network Lab",
     "tagline": "Interactive playground that implements backpropagation from scratch in TypeScript — watch neural networks learn decision boundaries in real-time.",
     "emoji": "🧪",
