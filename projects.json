@@ -3,7 +3,7 @@
     "title": "Context Window Visualizer",
     "tagline": "Paste a prompt or drop a file and watch it fill the context window of seven current LLMs, with live token counts, RAG chunk math, and per-model cost.",
     "emoji": "🪟",
-    "image": null,
+    "image": "assets/context-window-visualizer-project.gif",
     "tags": ["JavaScript", "LLMs", "Context Engineering", "RAG", "vanilla JS"],
     "links": {
       "demo": "https://josh2106.github.io/context-window-visualizer/",
