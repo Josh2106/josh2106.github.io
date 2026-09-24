@@ -90,7 +90,7 @@
   .contact-line .sep { margin: 0 5px; color: var(--ink-muted); }
 
   /* SECTION */
-  .sec { margin-top: 9px; }
+  .sec { margin-top: 7px; }
   .sec-title {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 9.5pt;
@@ -219,6 +219,21 @@
     </div>
   </div>
 
+  <!-- EXPERIENCE -->
+  <div class="sec">
+    <div class="sec-title">Experience</div>
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">AppSquadz Software Pvt. Ltd. &nbsp;&mdash;&nbsp; <em>DevOps Intern</em> &nbsp;&middot;&nbsp; Hyderabad</span>
+        <span class="entry-date">May 2026 &mdash; July 2026</span>
+      </div>
+      <ul>
+        <li>Worked with the DevOps team on <strong>CI/CD pipelines</strong>, cloud infrastructure, and deployment workflows for live client projects &mdash; automating build, test, and release stages to reduce manual effort and configuration drift between environments.</li>
+        <li>Supported infrastructure management and <strong>monitoring</strong> across cloud-based environments; scripted automation for repeatable operational tasks and documented environment setup and release steps for the wider team.</li>
+      </ul>
+    </div>
+  </div>
+
   <!-- PROJECTS -->
   <div class="sec">
     <div class="sec-title">Projects</div>
@@ -235,7 +250,19 @@
       </ul>
     </div>
 
-    <!-- 2. Synapse -->
+    <!-- 2. Context Window Visualizer -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">Context Window Visualizer &nbsp;&mdash;&nbsp; <em>JavaScript, LLM Tokenization, RAG</em></span>
+        <span class="entry-date"><a href="https://josh2106.github.io/context-window-visualizer/" target="_blank">live demo</a></span>
+      </div>
+      <ul>
+        <li>Interactive context-engineering tool comparing <strong>7 current LLMs</strong> (GPT-5.4, Claude Opus 4.6, Gemini 3.1 Pro, Llama 4 Scout) across <strong>128K&ndash;10M token</strong> windows &mdash; hand-calibrated a client-side token estimator with zero tokenizer dependencies.</li>
+        <li>RAG chunk simulator computes how many retrieval chunks survive a reserved system-prompt/history budget per model, with live per-token cost math; fully static and zero-backend, live on GitHub Pages.</li>
+      </ul>
+    </div>
+
+    <!-- 3. Synapse -->
     <div class="entry">
       <div class="entry-head">
         <span class="entry-title">Synapse &mdash; Neural Network Laboratory &nbsp;&mdash;&nbsp; <em>TypeScript, Next.js, Canvas API</em></span>
@@ -259,28 +286,6 @@
       </ul>
     </div>
 
-    <!-- 4. Animal Detection -->
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">Animal Detection &amp; Identification System &nbsp;&mdash;&nbsp; <em>Python, OpenCV, MediaPipe, Deep Learning</em></span>
-      </div>
-      <ul>
-        <li>Computer vision system classifying animal species across <strong>3 input modes</strong> (live camera, video, images) through a unified detection pipeline built on OpenCV and deep-learning object detection.</li>
-        <li>Designed for zoos, wildlife sanctuaries, and anti-poaching &mdash; triggers instant alerts when animals enter geo-fenced restricted zones. Addressed deployment gap between training distributions and live-feed conditions.</li>
-      </ul>
-    </div>
-
-    <!-- 5. Smart Crash Detection -->
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">Smart Crash Detection &amp; Traffic Management &nbsp;&mdash;&nbsp; <em>Python, Arduino, IoT Sensors</em></span>
-      </div>
-      <ul>
-        <li>Hardware-software IoT system with <strong>multi-sensor fusion</strong> (ultrasonic, vibration, IR) for real-time crash detection and congestion monitoring on a physical prototype.</li>
-        <li>Python analytics layer with threshold tuning and debounce logic to distinguish crashes from road noise; automated alerting for smart-city and intelligent-transport applications.</li>
-      </ul>
-    </div>
-
   </div>
 
   <!-- TECHNICAL SKILLS -->
@@ -296,7 +301,7 @@
     </div>
     <div class="skills-row">
       <div class="skills-label">LLMs &amp; APIs</div>
-      <div class="skills-value">Groq, Llama 3.3 70B, OpenAI API, Prompt Engineering, FastAPI</div>
+      <div class="skills-value">Groq, Llama 3.3 70B, OpenAI API, Prompt Engineering, RAG, Context Engineering, FastAPI</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">Computer Vision</div>
@@ -307,29 +312,33 @@
       <div class="skills-value">Arduino, Microcontrollers, Ultrasonic / IR / Vibration Sensors, Sensor Fusion</div>
     </div>
     <div class="skills-row">
+      <div class="skills-label">DevOps &amp; Cloud</div>
+      <div class="skills-value">CI/CD, Cloud Infrastructure, Deployment Automation, Monitoring, System Administration, Linux</div>
+    </div>
+    <div class="skills-row">
       <div class="skills-label">Web &amp; Tools</div>
       <div class="skills-value">Next.js, React, React Three Fiber, Tailwind CSS, Canvas API, Chrome Extensions &middot; Git, GitHub, Vercel</div>
     </div>
   </div>
 
-  <!-- EXPERIENCE -->
+  <!-- LEADERSHIP -->
   <div class="sec">
-    <div class="sec-title">Experience</div>
+    <div class="sec-title">Leadership &amp; Activities</div>
 
     <div class="entry">
       <div class="entry-head">
-        <span class="entry-title">IAESTE LC Karunya University &nbsp;&mdash;&nbsp; <em>Senior Coordinator, IT &amp; Data Analytics</em></span>
-        <span class="entry-date">Feb 2026 &mdash; Present</span>
+        <span class="entry-title">IAESTE LC Karunya University &nbsp;&mdash;&nbsp; <em>Head, IR &amp; HR</em></span>
+        <span class="entry-date">Sept 2026 &mdash; Present</span>
       </div>
-      <div class="entry-sub">Lead IT &amp; Data Analytics portfolio: data pipelines, dashboards, and analytics-driven decisions for the Local Committee; mentor junior coordinators.</div>
+      <div class="entry-sub">Lead the IR &amp; HR portfolio and a team of coordinators: exchange pipeline with partner IAESTE committees worldwide; member recruitment and onboarding.</div>
     </div>
 
     <div class="entry">
       <div class="entry-head">
-        <span class="entry-title">IAESTE LC Karunya University &nbsp;&mdash;&nbsp; <em>Junior Coordinator, IR &amp; HR</em></span>
-        <span class="entry-date">Sept 2025 &mdash; Feb 2026</span>
+        <span class="entry-title">IAESTE LC Karunya University &nbsp;&mdash;&nbsp; <em>Senior Coordinator, IT &amp; Data Analytics</em></span>
+        <span class="entry-date">Feb 2026 &mdash; Aug 2026</span>
       </div>
-      <div class="entry-sub">Coordinated with international IAESTE committees on offer processing and exchange-participant communication.</div>
+      <div class="entry-sub">Led the IT &amp; Data Analytics portfolio: data pipelines, dashboards, and analytics-driven decisions; mentored junior coordinators.</div>
     </div>
 
     <div class="entry">
@@ -345,11 +354,12 @@
   <div class="sec">
     <div class="sec-title">Certifications</div>
     <div class="compact-list">
-      <strong>NPTEL (IIT Madras):</strong> Introduction to Information Retrieval &nbsp;&middot;&nbsp; Cyber Security &amp; Privacy &nbsp;&middot;&nbsp; English for Competitive Exams &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Infosys Springboard:</strong> AI &mdash; Types of AI &nbsp;&middot;&nbsp; Python Data Analysis &amp; Visualization &nbsp;&nbsp;|&nbsp;&nbsp;
+      <strong>NPTEL (IIT Madras):</strong> Information Retrieval &nbsp;&middot;&nbsp; Cyber Security &amp; Privacy &nbsp;&middot;&nbsp; English for Competitive Exams &nbsp;&nbsp;|&nbsp;&nbsp;
+      <strong>Infosys Springboard:</strong> Types of AI &nbsp;&middot;&nbsp; Python Data Analysis &amp; Visualization &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>Cisco:</strong> Intro to CyberSecurity &nbsp;&middot;&nbsp; Python Essentials &nbsp;&middot;&nbsp; Cybersecurity Essentials &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Scaler:</strong> DBMS &mdash; Master the Fundamentals and Advanced Concepts &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Great Learning:</strong> Generative AI
+      <strong>Scaler:</strong> DBMS &mdash; Fundamentals &amp; Advanced Concepts &nbsp;&nbsp;|&nbsp;&nbsp;
+      <strong>Great Learning:</strong> Generative AI &nbsp;&nbsp;|&nbsp;&nbsp;
+      <strong>AppSquadz:</strong> DevOps Internship Completion
     </div>
   </div>
 

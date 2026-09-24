@@ -128,10 +128,10 @@ $$("[data-count]").forEach(el => counterIO.observe(el));
 // ─────────────────────────────────────────────────────────
 const typerTarget = $("#typer-target");
 const typePhrases = [
-  " Currently exploring machine learning from the ground up.",
-  " Currently building projects I'm genuinely curious about.",
+  " Currently building end-to-end ML and computer vision systems.",
+  " Currently working with LLM tooling, RAG, and context engineering.",
+  " Currently open to AI/ML internships.",
   " Currently turning ideas into working pipelines.",
-  " Currently learning something new every week.",
 ];
 
 async function typeLoop() {
