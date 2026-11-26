@@ -3,125 +3,122 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Joshua Kumar — AI/ML Engineer</title>
+  <title>Joshua Kumar — AI/ML &amp; Systems Engineer</title>
   <meta name="description" content="Joshua Kumar — B.Tech AI/ML student and DevOps intern at AppSquadz Software. Builds end-to-end ML systems with Python, XGBoost, computer vision, and LLMs." />
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="alternate icon" type="image/png" href="favicon.svg" />
-  <meta name="theme-color" content="#07080f" />
+  <meta name="theme-color" content="#000000" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    /* Agents mode is decided before first paint so the "live build" never flashes.
+       Wide screens only; reduced motion gets the finished site with static cursors. */
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (!matchMedia("(min-width: 768px)").matches) return;
+        d.classList.add("agents");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        d.classList.add("agents-anim");
+        var seen = false;
+        try { seen = sessionStorage.getItem("agents-booted") === "1"; } catch (e) {}
+        if (!seen) d.classList.add("boot");
+        /* Failsafe: if agents.js never starts, show the finished site. */
+        setTimeout(function () {
+          if (!window.__agentsReady) d.classList.remove("agents", "agents-anim", "boot");
+        }, 2500);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 
-<!-- Custom cursor -->
-<div class="cursor" id="cursor"></div>
-<div class="cursor-dot" id="cursor-dot"></div>
+<a class="skip-link" href="#projects">Skip to work</a>
+
+<!-- Boot screen (agents mode, first visit per session) -->
+<div class="boot-screen" id="boot-screen" aria-hidden="true">
+  <div class="boot-ring">
+    <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i>
+    <i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i>
+    <i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i>
+    <span class="boot-tick"></span>
+  </div>
+  <p class="boot-text">Booting agents <b id="boot-count">0</b>/12</p>
+</div>
+
+<!-- Small red trailing cursor dot (fine pointers only) -->
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 
 <!-- Scroll-progress bar -->
-<div class="progress-bar" id="progress-bar"></div>
-
-<!-- Animated background grid + mesh -->
-<div class="bg-grid"></div>
-<div class="bg-mesh" id="bg-mesh"></div>
-<div class="bg-noise"></div>
+<div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
 
 <!-- NAV -->
-<nav class="nav">
-  <a class="brand" href="#top" data-cursor="hover">
-    <span class="brand-mark">J</span>
-    <span class="brand-name">joshua<span class="dot">.</span>dev</span>
+<nav class="nav" aria-label="Primary" data-build="fade" data-build-label="Hero · Nav">
+  <a class="brand" href="#top">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span class="brand-name">joshua.dev</span>
   </a>
   <div class="nav-links">
-    <a href="#about" data-section="about" data-cursor="hover">About</a>
-    <a href="#projects" data-section="projects" data-cursor="hover">Projects</a>
-    <a href="#experience" data-section="experience" data-cursor="hover">Experience</a>
-    <a href="#skills" data-section="skills" data-cursor="hover">Skills</a>
-    <a href="#certifications" data-section="certifications" data-cursor="hover">Certs</a>
-    <a href="resume.html" target="_blank" data-cursor="hover">Resume ↗</a>
+    <a href="#top" data-section="top">Home</a>
+    <a href="#projects" data-section="projects">Work</a>
+    <a href="#about" data-section="about">About</a>
+    <a href="#experience" data-section="experience">Experience</a>
+    <a href="#skills" data-section="skills">Skills</a>
+    <a href="#contact" data-section="contact">Contact</a>
   </div>
 </nav>
 
-<!-- Floating section indicator (side rail) -->
-<aside class="scroll-rail" aria-hidden="true">
-  <a href="#top" class="rail-dot" data-section="top" data-label="Home">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">Home</span>
-  </a>
-  <a href="#about" class="rail-dot" data-section="about" data-label="About">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">About</span>
-  </a>
-  <a href="#projects" class="rail-dot" data-section="projects" data-label="Projects">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">Projects</span>
-  </a>
-  <a href="#experience" class="rail-dot" data-section="experience" data-label="Experience">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">Experience</span>
-  </a>
-  <a href="#skills" class="rail-dot" data-section="skills" data-label="Skills">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">Skills</span>
-  </a>
-  <a href="#certifications" class="rail-dot" data-section="certifications" data-label="Certifications">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">Certifications</span>
-  </a>
-  <a href="#contact" class="rail-dot" data-section="contact" data-label="Contact">
-    <span class="rail-dot-inner"></span>
-    <span class="rail-tooltip">Contact</span>
-  </a>
-</aside>
-
-<!-- Sticky section-name label (top, only after scroll) -->
-<div class="section-banner" id="section-banner" aria-hidden="true">
-  <span class="section-banner-num" id="section-banner-num">00</span>
-  <span class="section-banner-name" id="section-banner-name">Home</span>
-</div>
-
 <!-- HERO -->
 <section id="top" class="hero">
-  <div class="hero-inner hero-split">
-  <div class="hero-text">
-    <h1 class="hero-title">
-      <span class="reveal-stagger" data-text="Learning."></span>
-      <span class="reveal-stagger accent" data-text="Building."></span>
-      <span class="reveal-stagger" data-text="Shipping."></span>
-    </h1>
+  <!-- Giant backdrop word -->
+  <div class="hero-backdrop" aria-hidden="true" data-build="soft" data-build-label="Hero · Backdrop">Portfolio</div>
 
-    <p class="hero-bio reveal">
-      I'm <strong>Joshua</strong> — a 3rd-year B.Tech (AI/ML) student who builds
-      complete systems, not demos. Thirteen shipped projects, from an LSM-tree storage
-      engine in Rust and a Raft consensus implementation in Go to an F1 strategy engine
-      trained on 11,000+ laps — plus a DevOps internship at AppSquadz Software, working
-      on CI/CD and cloud infrastructure for live client projects.
-      <span class="cursor-blink" id="typer-target"></span>
-    </p>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="hero-eyebrow reveal" data-build="fade" data-build-label="Hero · Eyebrow">Hello, I'm</p>
+      <h1 class="hero-name reveal">
+        <span data-build="type" data-build-label="Hero · Name">Joshua</span>
+        <span data-build="type" data-build-label="Hero · Name">Kumar<span class="red">.</span></span>
+      </h1>
+      <p class="hero-role reveal" data-build="type" data-build-label="Hero · Subtitle">AI/ML Engineer &amp; Systems Builder</p>
 
-    <div class="hero-cta reveal">
-      <a href="#projects" class="btn primary magnetic" data-cursor="hover">
-        See my work
-        <span class="arrow">→</span>
-      </a>
-      <a href="resume.html" target="_blank" rel="noopener" class="btn magnetic" data-cursor="hover">Resume <span class="arrow">↗</span></a>
-      <a href="https://github.com/Josh2106" target="_blank" rel="noopener" class="btn magnetic" data-cursor="hover">GitHub</a>
-      <a href="https://www.linkedin.com/in/joshua-kumar-252450297/" target="_blank" rel="noopener" class="btn magnetic" data-cursor="hover">LinkedIn</a>
+      <p class="hero-bio reveal" data-build="fade" data-build-label="Hero · Bio">
+        I'm <strong>Joshua</strong> — a 3rd-year B.Tech (AI/ML) student who builds
+        complete systems, not demos. Thirteen shipped projects, from an LSM-tree storage
+        engine in Rust and a Raft consensus implementation in Go to an F1 strategy engine
+        trained on 11,000+ laps.
+      </p>
+      <p class="hero-typer reveal" aria-hidden="true" data-build="fade" data-build-label="Hero · Bio"><span class="typer-prompt">&gt;</span><span id="typer-target"></span><span class="typer-caret"></span></p>
+
+      <div class="hero-cta reveal" data-build="fade" data-build-label="Hero · CTA">
+        <a href="#projects" class="btn btn-primary magnetic">View work <span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="resume.html" target="_blank" rel="noopener" class="btn btn-ghost magnetic">Resume</a>
+      </div>
+
+      <p class="hero-caption reveal" data-build="fade" data-build-label="Hero · Caption">Based in India <span class="sep">·</span> Open to internships</p>
     </div>
 
-    <!-- Stats strip -->
-    <div class="stats reveal">
+    <!-- Portrait: transparent cutout by default; falls back to the photo
+         (with the .photo styling) if the PNG is missing. -->
+    <div class="hero-portrait" data-build="soft" data-build-label="Hero · Portrait">
+      <img src="assets/joshua-cutout.png" alt="Joshua Kumar"
+           onerror="this.onerror=null;this.parentNode.classList.add('photo');this.src='assets/joshua.jpg';" />
+    </div>
+
+    <!-- Stats -->
+    <div class="hero-stats reveal" data-build="fade" data-build-label="Hero · Stats">
       <div class="stat">
         <span class="stat-num" data-count="13" data-suffix="">0</span>
         <span class="stat-label">Projects shipped</span>
       </div>
       <div class="stat">
-        <span class="stat-num" data-count="3" data-suffix="rd year">0</span>
-        <span class="stat-label">B.Tech AI/ML</span>
+        <span class="stat-num" data-count="3" data-suffix="rd">0</span>
+        <span class="stat-label">Year · B.Tech AI/ML</span>
       </div>
       <div class="stat">
         <span class="stat-num" data-count="11" data-suffix="K+">0</span>
@@ -130,31 +127,11 @@
     </div>
   </div>
 
-  <!-- Hero photo -->
-  <div class="hero-photo reveal">
-    <div class="hero-photo-frame">
-      <img src="assets/joshua.jpg" alt="Joshua Kumar" />
-      <div class="hero-photo-ring"></div>
-    </div>
-    <div class="hero-photo-tag">
-      <span class="hero-photo-dot"></span>
-      <span>Joshua Kumar · 3rd year, B.Tech AI</span>
-    </div>
-  </div>
 
-  </div>
-
-  <!-- Floating orbit shapes -->
-  <div class="orbit-wrap" aria-hidden="true">
-    <div class="orbit orbit-1"></div>
-    <div class="orbit orbit-2"></div>
-    <div class="orbit orbit-3"></div>
-  </div>
-
-  <div class="scroll-hint reveal">
-    <span>scroll</span>
-    <span class="scroll-line"></span>
-  </div>
+  <a class="scroll-hint" href="#projects" aria-label="Scroll to work">
+    <span>Scroll</span>
+    <span class="scroll-line" aria-hidden="true"></span>
+  </a>
 </section>
 
 <!-- MARQUEE -->
@@ -192,15 +169,27 @@
   </div>
 </div>
 
+<!-- PROJECTS / WORK -->
+<section id="projects" class="section">
+  <header class="section-head reveal" data-build="fade" data-build-label="Work · Header">
+    <span class="eyebrow"><span class="eyebrow-num">01</span> — Work</span>
+    <h2 class="display">Work that<br /><span class="red">ships.</span></h2>
+    <p class="section-lede">Things I built, why they exist, and what I learned shipping them.</p>
+  </header>
+  <div id="projects-grid" class="work-grid">
+    <!-- populated by app.js -->
+  </div>
+</section>
+
 <!-- ABOUT / EDUCATION -->
 <section id="about" class="section">
-  <header class="section-head reveal">
-    <span class="section-num">01</span>
-    <h2><span data-letters="About me."></span></h2>
-    <p class="muted">Where I study, what I'm looking for, and what I do away from the keyboard.</p>
+  <header class="section-head reveal" data-build="fade" data-build-label="About · Header">
+    <span class="eyebrow"><span class="eyebrow-num">02</span> — About</span>
+    <h2 class="display">About<br /><span class="red">me.</span></h2>
+    <p class="section-lede">Where I study, what I'm looking for, and what I do away from the keyboard.</p>
   </header>
 
-  <div class="about-grid">
+  <div class="about-grid" data-build="fade" data-build-label="About · Cards">
     <div class="about-card reveal">
       <span class="about-label">Education</span>
       <h3 class="about-title">Karunya University of Technology &amp; Sciences</h3>
@@ -225,124 +214,103 @@
   </div>
 </section>
 
-<!-- PROJECTS -->
-<section id="projects" class="section">
-  <header class="section-head reveal">
-    <span class="section-num">02</span>
-    <h2><span data-letters="Selected work."></span></h2>
-    <p class="muted">Things I built, why they exist, and what I learned shipping them.</p>
-  </header>
-  <div id="projects-grid" class="projects-grid">
-    <!-- populated by app.js -->
-  </div>
-</section>
-
 <!-- EXPERIENCE -->
 <section id="experience" class="section">
-  <header class="section-head reveal">
-    <span class="section-num">03</span>
-    <h2><span data-letters="Experience."></span></h2>
-    <p class="muted">Industry internship, plus the leadership roles I hold alongside my degree.</p>
+  <header class="section-head reveal" data-build="fade" data-build-label="Experience · Header">
+    <span class="eyebrow"><span class="eyebrow-num">03</span> — Experience</span>
+    <h2 class="display">Experience<br /><span class="red">&amp; roles.</span></h2>
+    <p class="section-lede">Industry internship, plus the leadership roles I hold alongside my degree.</p>
   </header>
 
   <div class="timeline">
 
     <!-- IAESTE: one org block, three roles -->
-    <div class="timeline-item reveal">
-      <div class="timeline-marker"></div>
-      <div class="timeline-content">
-        <div class="timeline-meta">
-          <span class="timeline-date">Sept 2025 — Present</span>
-          <span class="timeline-dot">·</span>
-          <span class="timeline-org">Student exchange · 3 roles</span>
+    <div class="timeline-item reveal" data-build="fade" data-build-label="Experience · Role">
+      <div class="timeline-meta">
+        <span class="timeline-date">Sept 2025 — Present</span>
+        <span class="timeline-dot">·</span>
+        <span class="timeline-org">Student exchange · 3 roles</span>
+      </div>
+      <h3 class="timeline-role">IAESTE LC Karunya University</h3>
+      <p class="timeline-org-note">International Association for the Exchange of Students for Technical Experience — progressed from Junior Coordinator to Head of a portfolio in under a year.</p>
+
+      <div class="timeline-roles">
+
+        <div class="timeline-subrole">
+          <div class="timeline-subrole-head">
+            <h4 class="timeline-subrole-title">Head — IR &amp; HR</h4>
+            <span class="timeline-subrole-date">Sept 2026 — Present</span>
+          </div>
+          <ul class="timeline-bullets">
+            <li>Head the International Relations &amp; HR portfolio — owning the exchange pipeline with partner IAESTE committees worldwide, from first contact through to offer acceptance.</li>
+            <li>Lead a team of coordinators across IR and HR: setting priorities, assigning ownership of partner accounts, and reviewing work before it goes out to international committees.</li>
+            <li>Drive recruitment, onboarding, and retention for the Local Committee — intake drives, structured induction, and internal communication that keeps members active through the year.</li>
+            <li>Represent the committee in national and inter-committee IAESTE forums, and document processes so the portfolio survives handovers.</li>
+          </ul>
         </div>
-        <h3 class="timeline-role">IAESTE LC Karunya University</h3>
-        <p class="timeline-org-note">International Association for the Exchange of Students for Technical Experience — progressed from Junior Coordinator to Head of a portfolio in under a year.</p>
 
-        <div class="timeline-roles">
-
-          <div class="timeline-subrole">
-            <div class="timeline-subrole-head">
-              <h4 class="timeline-subrole-title">Head — IR &amp; HR</h4>
-              <span class="timeline-subrole-date">Sept 2026 — Present</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Head the International Relations &amp; HR portfolio — owning the exchange pipeline with partner IAESTE committees worldwide, from first contact through to offer acceptance.</li>
-              <li>Lead a team of coordinators across IR and HR: setting priorities, assigning ownership of partner accounts, and reviewing work before it goes out to international committees.</li>
-              <li>Drive recruitment, onboarding, and retention for the Local Committee — intake drives, structured induction, and internal communication that keeps members active through the year.</li>
-              <li>Represent the committee in national and inter-committee IAESTE forums, and document processes so the portfolio survives handovers.</li>
-            </ul>
+        <div class="timeline-subrole">
+          <div class="timeline-subrole-head">
+            <h4 class="timeline-subrole-title">Senior Coordinator — ITDA (IT &amp; Data Analytics)</h4>
+            <span class="timeline-subrole-date">Feb 2026 — Aug 2026</span>
           </div>
-
-          <div class="timeline-subrole">
-            <div class="timeline-subrole-head">
-              <h4 class="timeline-subrole-title">Senior Coordinator — ITDA (IT &amp; Data Analytics)</h4>
-              <span class="timeline-subrole-date">Feb 2026 — Aug 2026</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Led the IT &amp; Data Analytics portfolio — data collection, reporting pipelines, and analytics-driven decision-making for the Local Committee.</li>
-              <li>Built and maintained the LC's digital infrastructure: internal tools, dashboards, and data systems used across portfolios.</li>
-              <li>Turned committee activity data (exchanges, events, members) into insights for planning, and mentored junior coordinators on data literacy.</li>
-            </ul>
-          </div>
-
-          <div class="timeline-subrole">
-            <div class="timeline-subrole-head">
-              <h4 class="timeline-subrole-title">Junior Coordinator — IR &amp; HR</h4>
-              <span class="timeline-subrole-date">Sept 2025 — Feb 2026</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Coordinated with international IAESTE committees, supporting offer processing and communication for incoming and outgoing exchange participants.</li>
-              <li>Ran HR operations including member onboarding, internal coordination, and structured documentation across portfolios.</li>
-            </ul>
-          </div>
-
+          <ul class="timeline-bullets">
+            <li>Led the IT &amp; Data Analytics portfolio — data collection, reporting pipelines, and analytics-driven decision-making for the Local Committee.</li>
+            <li>Built and maintained the LC's digital infrastructure: internal tools, dashboards, and data systems used across portfolios.</li>
+            <li>Turned committee activity data (exchanges, events, members) into insights for planning, and mentored junior coordinators on data literacy.</li>
+          </ul>
         </div>
+
+        <div class="timeline-subrole">
+          <div class="timeline-subrole-head">
+            <h4 class="timeline-subrole-title">Junior Coordinator — IR &amp; HR</h4>
+            <span class="timeline-subrole-date">Sept 2025 — Feb 2026</span>
+          </div>
+          <ul class="timeline-bullets">
+            <li>Coordinated with international IAESTE committees, supporting offer processing and communication for incoming and outgoing exchange participants.</li>
+            <li>Ran HR operations including member onboarding, internal coordination, and structured documentation across portfolios.</li>
+          </ul>
+        </div>
+
       </div>
     </div>
 
     <!-- AppSquadz internship: separate block -->
-    <div class="timeline-item reveal">
-      <div class="timeline-marker"></div>
-      <div class="timeline-content">
-        <div class="timeline-meta">
-          <span class="timeline-date">May 2026 — July 2026</span>
-          <span class="timeline-dot">·</span>
-          <span class="timeline-org">AppSquadz Software Pvt. Ltd. · Hyderabad</span>
-        </div>
-        <h3 class="timeline-role">DevOps Intern</h3>
-        <ul class="timeline-bullets">
-          <li>Worked with the DevOps team on cloud infrastructure and deployment workflows supporting live client projects — covering build, release, and system administration.</li>
-          <li>Built hands-on experience with CI/CD pipelines, automating build, test, and deployment stages to cut manual release effort and reduce configuration drift between environments.</li>
-          <li>Supported infrastructure management and monitoring across cloud-based environments: tracking service health, reading logs, and helping diagnose deployment and runtime failures.</li>
-          <li>Scripted automation for repeatable operational tasks and documented environment setup and release steps so the process was reproducible by the wider team.</li>
-        </ul>
-        <div class="tag-list timeline-stack">
-          <span class="tag strong">CI/CD</span>
-          <span class="tag strong">Cloud Infrastructure</span>
-          <span class="tag">Deployment Automation</span>
-          <span class="tag">Monitoring</span>
-          <span class="tag">System Administration</span>
-        </div>
+    <div class="timeline-item reveal" data-build="fade" data-build-label="Experience · Role">
+      <div class="timeline-meta">
+        <span class="timeline-date">May 2026 — July 2026</span>
+        <span class="timeline-dot">·</span>
+        <span class="timeline-org">AppSquadz Software Pvt. Ltd. · Hyderabad</span>
+      </div>
+      <h3 class="timeline-role">DevOps Intern</h3>
+      <ul class="timeline-bullets">
+        <li>Worked with the DevOps team on cloud infrastructure and deployment workflows supporting live client projects — covering build, release, and system administration.</li>
+        <li>Built hands-on experience with CI/CD pipelines, automating build, test, and deployment stages to cut manual release effort and reduce configuration drift between environments.</li>
+        <li>Supported infrastructure management and monitoring across cloud-based environments: tracking service health, reading logs, and helping diagnose deployment and runtime failures.</li>
+        <li>Scripted automation for repeatable operational tasks and documented environment setup and release steps so the process was reproducible by the wider team.</li>
+      </ul>
+      <div class="tag-list timeline-stack">
+        <span class="tag strong">CI/CD</span>
+        <span class="tag strong">Cloud Infrastructure</span>
+        <span class="tag">Deployment Automation</span>
+        <span class="tag">Monitoring</span>
+        <span class="tag">System Administration</span>
       </div>
     </div>
 
     <!-- ACM -->
-    <div class="timeline-item reveal">
-      <div class="timeline-marker"></div>
-      <div class="timeline-content">
-        <div class="timeline-meta">
-          <span class="timeline-date">July 2025 — Dec 2025</span>
-          <span class="timeline-dot">·</span>
-          <span class="timeline-org">ACM Karunya University Chapter</span>
-        </div>
-        <h3 class="timeline-role">Treasurer</h3>
-        <ul class="timeline-bullets">
-          <li>Led financial management and budgeting for the entire chapter — fund allocation, expense tracking, and transparency across all activities.</li>
-          <li>Helped organise and execute technical events: hands-on workshops, seminars, and skill-development sessions on emerging tech.</li>
-          <li>Coordinated with faculty advisors, external speakers, and organising teams to deliver events end-to-end, and regularly hosted workshops.</li>
-        </ul>
+    <div class="timeline-item reveal" data-build="fade" data-build-label="Experience · Role">
+      <div class="timeline-meta">
+        <span class="timeline-date">July 2025 — Dec 2025</span>
+        <span class="timeline-dot">·</span>
+        <span class="timeline-org">ACM Karunya University Chapter</span>
       </div>
+      <h3 class="timeline-role">Treasurer</h3>
+      <ul class="timeline-bullets">
+        <li>Led financial management and budgeting for the entire chapter — fund allocation, expense tracking, and transparency across all activities.</li>
+        <li>Helped organise and execute technical events: hands-on workshops, seminars, and skill-development sessions on emerging tech.</li>
+        <li>Coordinated with faculty advisors, external speakers, and organising teams to deliver events end-to-end, and regularly hosted workshops.</li>
+      </ul>
     </div>
 
   </div>
@@ -350,14 +318,14 @@
 
 <!-- SKILLS -->
 <section id="skills" class="section">
-  <header class="section-head reveal">
-    <span class="section-num">04</span>
-    <h2><span data-letters="The toolbox."></span></h2>
-    <p class="muted">The tools I reach for — and what I've actually shipped with each of them.</p>
+  <header class="section-head reveal" data-build="fade" data-build-label="Skills · Header">
+    <span class="eyebrow"><span class="eyebrow-num">04</span> — Skills</span>
+    <h2 class="display">The<br /><span class="red">toolbox.</span></h2>
+    <p class="section-lede">The tools I reach for — and what I've actually shipped with each of them.</p>
   </header>
-  <div class="skills-grid">
+  <div class="skills-list" data-build="fade" data-build-label="Skills · Groups">
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">{ }</span> Languages</h3>
+      <h3><span class="skill-icon" aria-hidden="true">{ }</span> Languages</h3>
       <div class="tag-list">
         <span class="tag strong">Python</span>
         <span class="tag">C</span>
@@ -369,7 +337,7 @@
       </div>
     </div>
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">∑</span> AI / ML</h3>
+      <h3><span class="skill-icon" aria-hidden="true">∑</span> AI / ML</h3>
       <div class="tag-list">
         <span class="tag strong">XGBoost</span>
         <span class="tag strong">scikit-learn</span>
@@ -381,7 +349,7 @@
       </div>
     </div>
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">👁</span> Computer Vision</h3>
+      <h3><span class="skill-icon" aria-hidden="true">👁</span> Computer Vision</h3>
       <div class="tag-list">
         <span class="tag strong">OpenCV</span>
         <span class="tag strong">MediaPipe</span>
@@ -391,7 +359,7 @@
       </div>
     </div>
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">⚡</span> LLMs &amp; APIs</h3>
+      <h3><span class="skill-icon" aria-hidden="true">⚡</span> LLMs &amp; APIs</h3>
       <div class="tag-list">
         <span class="tag strong">Groq</span>
         <span class="tag">Llama 3.3 70B</span>
@@ -401,7 +369,7 @@
       </div>
     </div>
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">⚙</span> Embedded &amp; IoT</h3>
+      <h3><span class="skill-icon" aria-hidden="true">⚙</span> Embedded &amp; IoT</h3>
       <div class="tag-list">
         <span class="tag strong">Arduino</span>
         <span class="tag">Microcontrollers</span>
@@ -412,7 +380,7 @@
       </div>
     </div>
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">⟳</span> DevOps &amp; Cloud</h3>
+      <h3><span class="skill-icon" aria-hidden="true">⟳</span> DevOps &amp; Cloud</h3>
       <div class="tag-list">
         <span class="tag strong">CI/CD</span>
         <span class="tag strong">Cloud Infrastructure</span>
@@ -423,7 +391,7 @@
       </div>
     </div>
     <div class="skill-group reveal">
-      <h3><span class="skill-icon">◬</span> Web &amp; Tools</h3>
+      <h3><span class="skill-icon" aria-hidden="true">◬</span> Web &amp; Tools</h3>
       <div class="tag-list">
         <span class="tag">React</span>
         <span class="tag">Chart.js</span>
@@ -437,15 +405,14 @@
   </div>
 </section>
 
-<!-- CONTACT -->
 <!-- CERTIFICATIONS -->
 <section id="certifications" class="section">
-  <header class="section-head reveal">
-    <span class="section-num">05</span>
-    <h2><span data-letters="Certifications."></span></h2>
-    <p class="muted">Courses and credentials I've completed alongside my degree.</p>
+  <header class="section-head reveal" data-build="fade" data-build-label="Certs · Header">
+    <span class="eyebrow"><span class="eyebrow-num">05</span> — Certifications</span>
+    <h2 class="display">Courses &amp;<br /><span class="red">certs.</span></h2>
+    <p class="section-lede">Courses and credentials I've completed alongside my degree.</p>
   </header>
-  <div class="certs-grid">
+  <div class="certs-grid" data-build="fade" data-build-label="Certs · Grid">
     <div class="cert-card reveal">
       <span class="cert-issuer">AppSquadz Software Pvt. Ltd.</span>
       <h4 class="cert-name">Internship Completion — DevOps</h4>
@@ -493,49 +460,60 @@
   </div>
 </section>
 
+<!-- CONTACT -->
 <section id="contact" class="section contact-section">
-  <header class="section-head reveal">
-    <span class="section-num">06</span>
-    <h2><span data-letters="Let's build something."></span></h2>
-    <p class="muted">Open to AI/ML internships and side-project collaborations — or just a conversation about what you're building.</p>
+  <header class="contact-head reveal" data-build="fade" data-build-label="Contact · Header">
+    <span class="eyebrow"><span class="eyebrow-num">06</span> — Contact</span>
+    <h2 class="display display-xl">Let's <span class="red">build.</span></h2>
+    <p class="section-lede">Open to AI/ML internships and side-project collaborations — or just a conversation about what you're building.</p>
   </header>
-  <div class="contact-grid">
-    <a class="contact-card reveal" href="mailto:joshuakumar.work@gmail.com" data-cursor="hover">
+  <div class="contact-list" data-build="fade" data-build-label="Contact · Links">
+    <a class="contact-row reveal" href="mailto:joshuakumar.work@gmail.com">
       <span class="contact-label">Email</span>
       <span class="contact-value">joshuakumar.work@gmail.com</span>
-      <span class="contact-arrow">→</span>
+      <span class="contact-arrow" aria-hidden="true">↗</span>
     </a>
-    <a class="contact-card reveal" href="https://github.com/Josh2106" target="_blank" rel="noopener" data-cursor="hover">
+    <a class="contact-row reveal" href="https://github.com/Josh2106" target="_blank" rel="noopener">
       <span class="contact-label">GitHub</span>
       <span class="contact-value">@Josh2106</span>
-      <span class="contact-arrow">→</span>
+      <span class="contact-arrow" aria-hidden="true">↗</span>
     </a>
-    <a class="contact-card reveal" href="https://www.linkedin.com/in/joshua-kumar-252450297/" target="_blank" rel="noopener" data-cursor="hover">
+    <a class="contact-row reveal" href="https://www.linkedin.com/in/joshua-kumar-252450297/" target="_blank" rel="noopener">
       <span class="contact-label">LinkedIn</span>
       <span class="contact-value">/in/joshua-kumar-252450297</span>
-      <span class="contact-arrow">→</span>
+      <span class="contact-arrow" aria-hidden="true">↗</span>
     </a>
   </div>
 
-  <div class="big-cta reveal">
+  <div class="big-cta reveal" data-build="fade" data-build-label="Contact · CTA">
     <span class="big-cta-label">or just say hi</span>
-    <a href="mailto:joshuakumar.work@gmail.com" class="big-cta-link" data-cursor="hover">
-      joshuakumar.work@gmail.com
-    </a>
+    <a href="mailto:joshuakumar.work@gmail.com" class="big-cta-link">joshuakumar.work@gmail.com</a>
   </div>
 </section>
 
 <!-- PROJECT MODAL -->
-<div class="modal" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true">
+<div class="modal" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Project details">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="document">
-    <button class="modal-close" data-close aria-label="Close" data-cursor="hover">
-      <span>✕</span>
+    <button class="modal-close" data-close aria-label="Close">
+      <span aria-hidden="true">✕</span>
     </button>
     <div class="modal-content" id="modal-content">
       <!-- populated by app.js -->
     </div>
   </div>
+</div>
+
+<!-- Agents status bar -->
+<div class="agent-bar" id="agent-bar" aria-label="Live build status">
+  <span class="agent-bar-live"><span class="agent-bar-dot" aria-hidden="true"></span><span id="agent-bar-count">12</span> agents live</span>
+  <span class="agent-bar-div" aria-hidden="true"></span>
+  <button type="button" class="agent-bar-btn" id="agent-pause" aria-pressed="false" aria-label="Pause agent cursors">
+    <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8"/><rect x="7.1" y="2" width="2.4" height="8"/></svg>
+    <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z"/></svg>
+  </button>
+  <span class="agent-bar-pct">Agents <b id="agent-pct">0%</b></span>
+  <button type="button" class="agent-bar-replay" id="agent-replay">Replay</button>
 </div>
 
 <footer class="footer">
@@ -544,5 +522,6 @@
 </footer>
 
 <script src="app.js"></script>
+<script src="agents.js"></script>
 </body>
 </html>
