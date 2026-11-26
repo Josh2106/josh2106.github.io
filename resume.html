@@ -63,10 +63,10 @@
     height: 11in;
     background: var(--bg);
     margin: 0 auto;
-    padding: 0.25in 0.4in;
+    padding: 0.22in 0.4in;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
     color: var(--ink);
-    font-size: 9pt;
+    font-size: 8.6pt;
     overflow: hidden;
   }
 
@@ -90,7 +90,7 @@
   .contact-line .sep { margin: 0 5px; color: var(--ink-muted); }
 
   /* SECTION */
-  .sec { margin-top: 5px; }
+  .sec { margin-top: 4px; }
   .sec-title {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 9.5pt;
@@ -104,7 +104,7 @@
   }
 
   /* ENTRY */
-  .entry { margin-bottom: 4px; break-inside: avoid; }
+  .entry { margin-bottom: 3px; break-inside: avoid; }
   .entry:last-child { margin-bottom: 0; }
   .entry-head {
     display: flex;
@@ -132,7 +132,7 @@
     padding-left: 10px;
     margin-bottom: 1px;
     font-size: 8.8pt;
-    line-height: 1.35;
+    line-height: 1.28;
     color: var(--ink-soft);
   }
   .entry ul li::before {
@@ -245,8 +245,7 @@
         <span class="entry-date"><a href="https://github.com/Josh2106/lsmkv" target="_blank">source</a></span>
       </div>
       <ul>
-        <li>Storage engine from scratch: CRC-checksummed WAL, memtable, bloom-filtered SSTables, background <strong>leveled compaction</strong>, manifest log, and a tokio RESP2 server that Redis clients can talk to.</li>
-        <li>Crash safety proven by killing the real server mid-write and recovering; model-based tests against a BTreeMap oracle. <strong>2.6M reads/s</strong> on bloom misses, 662K random reads/s on 4 threads; 92 tests.</li>
+        <li>Storage engine from scratch: CRC-checksummed WAL, bloom-filtered SSTables, background <strong>leveled compaction</strong>, manifest log, tokio RESP2 server for Redis clients. Crash safety proven by killing the server mid-write; model-based tests vs a BTreeMap oracle. <strong>2.6M reads/s</strong> on bloom misses, 662K random reads/s (4 threads); 92 tests.</li>
       </ul>
     </div>
 
@@ -257,8 +256,7 @@
         <span class="entry-date"><a href="https://github.com/Josh2106/raftlog" target="_blank">source</a></span>
       </div>
       <ul>
-        <li>Raft from the paper as a deterministic state machine: pre-vote, pipelined replication with fast backtracking, Figure-8 commit rule, <strong>ReadIndex linearizable reads</strong>, snapshots, membership changes, crash-safe WAL; zero dependencies.</li>
-        <li>Verified by a seeded chaos simulator (<strong>300 seeds</strong>: partitions, drops, reorders, crashes), MIT 6.5840 test ports, a linearizability checker and mutation testing (<strong>6/6 mutants caught</strong>); ~660K commits/s in-memory.</li>
+        <li>Raft as a deterministic state machine: pre-vote, pipelined replication with fast backtracking, Figure-8 commit rule, <strong>ReadIndex linearizable reads</strong>, snapshots, membership changes, crash-safe WAL; zero deps. Verified by a seeded chaos simulator (<strong>300 seeds</strong>), MIT 6.5840 test ports, a linearizability checker and mutation testing (<strong>6/6 mutants caught</strong>); ~660K commits/s.</li>
       </ul>
     </div>
 
@@ -269,8 +267,40 @@
         <span class="entry-date"><a href="https://github.com/Josh2106/vaultgate" target="_blank">source</a></span>
       </div>
       <ul>
-        <li>Multi-tenant security API: Argon2id + TOTP, <strong>EdDSA JWTs with key rotation</strong>, refresh-token reuse detection, RBAC, scoped API keys, <strong>AES-256-GCM envelope encryption</strong>, hash-chained audit log, rate limiting, OpenTelemetry.</li>
-        <li>STRIDE threat model mapped to OWASP API Top 10; <strong>206 tests, 97.7% coverage</strong>, mypy --strict; multi-stage Docker, hardened Kubernetes manifests, Terraform ECS skeleton, CI with pip-audit and Trivy.</li>
+        <li>Multi-tenant security API: Argon2id + TOTP, <strong>EdDSA JWTs with key rotation</strong>, refresh-token reuse detection, RBAC, scoped API keys, <strong>AES-256-GCM envelope encryption</strong>, hash-chained audit log, rate limiting, OpenTelemetry. STRIDE model mapped to OWASP API Top 10; <strong>206 tests, 97.7% coverage</strong>, mypy --strict; Docker, hardened K8s, Terraform, CI with Trivy.</li>
+      </ul>
+    </div>
+
+    <!-- 0d. Quill -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">Quill &mdash; Compiler for a Typed Language &nbsp;&mdash;&nbsp; <em>C++20, x86-64, SSA</em></span>
+        <span class="entry-date"><a href="https://github.com/Josh2106/quill-lang" target="_blank">source</a></span>
+      </div>
+      <ul>
+        <li>Complete compiler: Pratt parser, type checker with "did you mean" diagnostics, <strong>SSA IR</strong> (Braun et al.), folding/CSE/DCE passes, <strong>linear-scan x86-64 backend</strong> (Win64 ABI) and a bytecode VM with mark-sweep GC. Differential fuzzing of <strong>1,400+ programs</strong> across 5 configurations, zero miscompilations; native fib(32) <strong>14&times; faster than CPython</strong>.</li>
+      </ul>
+    </div>
+
+    <!-- 0e. NetSentinel -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">NetSentinel &mdash; Network Intrusion Detection &nbsp;&mdash;&nbsp; <em>Python, scikit-learn, FastAPI</em></span>
+        <span class="entry-date"><a href="https://github.com/Josh2106/netsentinel" target="_blank">source</a></span>
+      </div>
+      <ul>
+        <li>pcap flow assembly with CICFlowMeter-style features, a <strong>Suricata-style rule engine</strong> (Aho-Corasick prefilter, 38 rules) fused with RandomForest/IsolationForest anomaly detection trained on NSL-KDD (<strong>ROC-AUC 0.959</strong>), live WebSocket dashboard; 229 tests, 97% coverage.</li>
+      </ul>
+    </div>
+
+    <!-- 0f. ragcheck -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">ragcheck &mdash; RAG Evaluation Framework &nbsp;&mdash;&nbsp; <em>Python library, LLM eval</em></span>
+        <span class="entry-date"><a href="https://github.com/Josh2106/ragcheck" target="_blank">source</a></span>
+      </div>
+      <ul>
+        <li>Typed library to benchmark RAG pipelines: pluggable chunkers, from-scratch BM25 + dense + hybrid RRF retrieval, Recall@k/nDCG/ROUGE-L and RAGAS-style LLM-as-judge metrics, and a <strong>CI regression gate</strong> that fails builds on metric drops; 178 tests, <strong>99% coverage</strong>.</li>
       </ul>
     </div>
 
@@ -281,8 +311,7 @@
         <span class="entry-date"><a href="https://josh2106.github.io/f1-ai-race-engineer/" target="_blank">live demo</a></span>
       </div>
       <ul>
-        <li>End-to-end AI system that replays historical Grand Prix races: trained XGBoost tyre-degradation model on <strong>11,000+ laps</strong> (0.485s MAE), Monte Carlo pit-strategy engine (~500 permutations) matched real Mercedes calls within <strong>3 laps</strong>.</li>
-        <li>Engineered <strong>~100&times; inference speedup</strong> via batched predictions; integrated Llama 3.3 70B (Groq) for broadcast-style commentary. Pre-renders to a <strong>150KB static site</strong> &mdash; zero backend cost.</li>
+        <li>Replays historical Grand Prix races: XGBoost tyre-degradation model on <strong>11,000+ laps</strong> (0.485s MAE), Monte Carlo pit-strategy engine matching real Mercedes calls within <strong>3 laps</strong>, <strong>~100&times;</strong> batched-inference speedup, Llama 3.3 commentary; static 150KB site.</li>
       </ul>
     </div>
 
@@ -297,31 +326,23 @@
     </div>
     <div class="skills-row">
       <div class="skills-label">Systems &amp; Backend</div>
-      <div class="skills-value">Storage Engines (LSM-tree, WAL, compaction), Raft Consensus, Linearizability, Concurrency (tokio, goroutines), FastAPI, SQLAlchemy, PostgreSQL, Redis, REST API Design</div>
+      <div class="skills-value">Storage Engines (LSM-tree, WAL, compaction), Raft Consensus, Compilers (SSA, register allocation, codegen), Concurrency (tokio, goroutines), FastAPI, PostgreSQL, Redis</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">Security</div>
-      <div class="skills-value">JWT/EdDSA, OAuth2, Argon2id, AES-GCM Envelope Encryption, RBAC, Threat Modelling (STRIDE), OWASP API Top 10, Audit Logging</div>
+      <div class="skills-value">JWT/EdDSA, OAuth2, Argon2id, AES-GCM Envelope Encryption, RBAC, STRIDE Threat Modelling, OWASP API Top 10, Intrusion Detection (Suricata-style rules, NSL-KDD)</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">AI / ML</div>
-      <div class="skills-value">XGBoost, scikit-learn, pandas, NumPy, ONNX Runtime, Neural Networks (from scratch), NLP, Backpropagation</div>
+      <div class="skills-value">XGBoost, scikit-learn, pandas, NumPy, ONNX Runtime &amp; quantization, Neural Networks (from scratch), OpenCV, Vision Transformers, NLP &middot; Arduino, Sensor Fusion</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">LLMs &amp; APIs</div>
-      <div class="skills-value">Groq, Llama 3.3 70B, OpenAI API, Prompt Engineering, RAG, Context Engineering, FastAPI</div>
-    </div>
-    <div class="skills-row">
-      <div class="skills-label">CV &amp; Embedded</div>
-      <div class="skills-value">OpenCV, MediaPipe, Vision Transformers, ONNX quantization, Object Detection &middot; Arduino, Sensor Fusion</div>
+      <div class="skills-value">Groq, Llama 3.3 70B, OpenAI API, RAG &amp; RAG Evaluation, Prompt Engineering, LLM-as-judge &middot; Next.js, React, Git</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">DevOps &amp; Cloud</div>
       <div class="skills-value">Docker, Kubernetes, Terraform, GitHub Actions CI/CD, OpenTelemetry, Prometheus/Grafana, Deployment Automation, Linux</div>
-    </div>
-    <div class="skills-row">
-      <div class="skills-label">Web &amp; Tools</div>
-      <div class="skills-value">Next.js, React, React Three Fiber, Tailwind CSS, Canvas API, Chrome Extensions &middot; Git, GitHub, Vercel</div>
     </div>
   </div>
 
@@ -334,24 +355,10 @@
         <span class="entry-title">IAESTE LC Karunya University &nbsp;&mdash;&nbsp; <em>Head, IR &amp; HR</em></span>
         <span class="entry-date">Sept 2026 &mdash; Present</span>
       </div>
-      <div class="entry-sub">Lead the IR &amp; HR portfolio and a team of coordinators: exchange pipeline with partner IAESTE committees worldwide; member recruitment and onboarding.</div>
+      <div class="entry-sub">Lead the IR &amp; HR portfolio and a coordinator team: exchange pipeline with partner committees worldwide, recruitment and onboarding. Previously Senior Coordinator, IT &amp; Data Analytics (Feb&ndash;Aug 2026).</div>
     </div>
 
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">IAESTE LC Karunya University &nbsp;&mdash;&nbsp; <em>Senior Coordinator, IT &amp; Data Analytics</em></span>
-        <span class="entry-date">Feb 2026 &mdash; Aug 2026</span>
-      </div>
-      <div class="entry-sub">Led the IT &amp; Data Analytics portfolio: data pipelines, dashboards, and analytics-driven decisions; mentored junior coordinators.</div>
-    </div>
 
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">ACM Karunya University Chapter &nbsp;&mdash;&nbsp; <em>Treasurer</em></span>
-        <span class="entry-date">July 2025 &mdash; Dec 2025</span>
-      </div>
-      <div class="entry-sub">Financial management and budgeting; organised technical workshops and skill-development events.</div>
-    </div>
   </div>
 
   <!-- CERTIFICATIONS -->
@@ -359,9 +366,7 @@
     <div class="sec-title">Certifications</div>
     <div class="compact-list">
       <strong>NPTEL (IIT Madras):</strong> Information Retrieval &nbsp;&middot;&nbsp; Cyber Security &amp; Privacy &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Infosys Springboard:</strong> Types of AI &nbsp;&middot;&nbsp; Python Data Analysis &amp; Visualization &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>Cisco:</strong> Intro to CyberSecurity &nbsp;&middot;&nbsp; Python Essentials &nbsp;&middot;&nbsp; Cybersecurity Essentials &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Scaler:</strong> DBMS &mdash; Fundamentals &amp; Advanced Concepts &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>AppSquadz:</strong> DevOps Internship Completion &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>Languages:</strong> English &nbsp;&middot;&nbsp; Hindi
     </div>

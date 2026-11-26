@@ -1,5 +1,149 @@
 [
   {
+    "title": "Quill — Compiler for a Typed Language",
+    "tagline": "A C++20 compiler for a small statically-typed language: Pratt parser, type checker, SSA IR, optimizer, linear-scan x86-64 backend and a bytecode VM with GC — with differential fuzzing proving native and VM agree.",
+    "emoji": "⚙️",
+    "image": null,
+    "tags": [
+      "C++20",
+      "Compilers",
+      "SSA",
+      "x86-64",
+      "Register Allocation",
+      "Garbage Collection"
+    ],
+    "links": {
+      "demo": null,
+      "code": "https://github.com/Josh2106/quill-lang"
+    },
+    "featured": true,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "Quill is a small language (i64/f64/bool/str, arrays, structs, functions, type inference) with a complete compiler pipeline written from scratch in C++20. The front end is a hand-written lexer and Pratt/recursive-descent parser with diagnostics that show line:col, caret underlines and 'did you mean' suggestions. Lowering builds SSA directly using the Braun et al. 2013 algorithm, with a verifier that checks dominance after every pass. The optimizer does constant folding, copy propagation, dominator-scoped CSE, dead-code elimination and CFG simplification. Two backends consume the IR: an x86-64 code generator following the Win64 ABI with Poletto–Sarkar linear-scan register allocation and spilling, linked against a small C runtime with a conservative mark-sweep GC; and a register-based bytecode VM with a precise GC that collects at safepoints.",
+    "highlights": [
+      "Full pipeline: lexer → Pratt parser → type checker → SSA IR (Braun et al.) → optimizer → x86-64 or bytecode VM; -O0/-O1 and --emit-tokens/ast/ir/asm for every stage",
+      "Linear-scan register allocation with spilling and phi-copy resolution as parallel moves; the allocator is tested down to --max-regs=1 so spilling paths are exercised",
+      "Differential fuzzing: 1,400+ randomly generated programs compiled through five configurations (VM/native × -O0/-O1, plus 3-register native) all agree — zero miscompilations found",
+      "12/12 CTest targets: 48 doctest cases, 14 exact-diagnostic error tests, 21 golden programs across 7 configurations, 9 examples on both backends (including an interpreter written in Quill)",
+      "Native fib(32) in 23 ms vs 325 ms in CPython (14×); n-body 100k steps 16 ms vs 580 ms (36×) — measured, with the one benchmark CPython wins explained honestly"
+    ],
+    "metrics": [
+      {
+        "label": "fib(32) vs CPython",
+        "value": "14× faster"
+      },
+      {
+        "label": "Fuzz programs agreed",
+        "value": "1,400+"
+      },
+      {
+        "label": "CTest targets",
+        "value": "12/12"
+      },
+      {
+        "label": "Compiler LOC",
+        "value": "6.7K"
+      }
+    ],
+    "learnings": "SSA construction is the hinge of the whole compiler: once values are in SSA, constant folding, CSE and DCE become almost trivial, and the verifier that checks dominance after every pass caught more bugs than any unit test. The register allocator taught me that the hard part isn't assigning registers, it's getting phi moves and spills right at block boundaries — which is exactly where the differential fuzzer found its early disagreements."
+  },
+  {
+    "title": "NetSentinel — Network Intrusion Detection",
+    "tagline": "Defensive IDS combining a Suricata-style rule engine with ML anomaly detection on network flows, a pcap flow assembler with CICFlowMeter-style features, and a live WebSocket dashboard.",
+    "emoji": "🛡️",
+    "image": null,
+    "tags": [
+      "Python",
+      "Cybersecurity",
+      "Networking",
+      "scikit-learn",
+      "FastAPI",
+      "WebSockets"
+    ],
+    "links": {
+      "demo": null,
+      "code": "https://github.com/Josh2106/netsentinel"
+    },
+    "featured": false,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "NetSentinel reads pcap/pcapng captures (or a live interface via scapy), assembles bidirectional flows keyed by 5-tuple with timeouts, and computes CICFlowMeter-style features: durations, per-direction packet and byte counts, inter-arrival statistics, flag counts and payload sizes. Detection fuses two engines: a parser and matcher for a Suricata/Snort-like rule subset (CIDR and negation, content with nocase, pcre, flags, thresholds) accelerated by an Aho-Corasick prefilter, shipping 38 original rules; and ML models trained on NSL-KDD — a RandomForest on the 27 features reconstructable from a pcap and an IsolationForest for unsupervised anomalies — with thresholds tuned on a validation split and evaluated on the held-out KDDTest+ set. Alerts are deduplicated, scored by fusing rule priority with anomaly score, and streamed to a vanilla-JS dashboard over WebSockets.",
+    "highlights": [
+      "Suricata-style rule engine: parser with Hypothesis round-trip tests, rules pre-indexed by protocol/port, Aho-Corasick content prefilter verified against naive search; 38 rules covering scans, brute-force thresholds, suspicious DNS and cleartext credentials",
+      "ML on NSL-KDD with honest evaluation: RandomForest ROC-AUC 0.959, precision 0.97 at 2.7% FPR; the README documents the dataset's known caveats and that only 35% of never-seen attack types are caught",
+      "Live dashboard: FastAPI WebSocket feed with severity counts, flows/sec sparkline, top talkers and rule-hit table; `netsentinel replay file.pcap --speed 10` demos it without live capture",
+      "229 tests, 97% branch coverage, mypy --strict; 10k packets/s with rules + ML on a laptop",
+      "Built as a defensive tool only: no attack code, synthetic malicious traffic is generated in memory for tests, with an explicit authorised-use notice"
+    ],
+    "metrics": [
+      {
+        "label": "ROC-AUC (NSL-KDD)",
+        "value": "0.959"
+      },
+      {
+        "label": "Rules shipped",
+        "value": "38"
+      },
+      {
+        "label": "Tests",
+        "value": "229"
+      },
+      {
+        "label": "Packets/s",
+        "value": "10K"
+      }
+    ],
+    "learnings": "The ML numbers that look impressive on NSL-KDD fall apart on attack types the model never saw, and a threshold tuned for 1% false positives on validation gave 10% on the test set. Writing that down instead of hiding it was the most important part of the project — a detector you can't trust the metrics of is worse than no detector."
+  },
+  {
+    "title": "ragcheck — RAG Evaluation Framework",
+    "tagline": "A typed Python library to benchmark and regression-test RAG pipelines: pluggable chunkers, BM25/dense/hybrid retrievers, retrieval and generation metrics, LLM-as-judge, a CI regression gate and HTML reports.",
+    "emoji": "📐",
+    "image": null,
+    "tags": [
+      "Python",
+      "LLMs",
+      "RAG",
+      "Evaluation",
+      "Library Design",
+      "CI/CD"
+    ],
+    "links": {
+      "demo": null,
+      "code": "https://github.com/Josh2106/ragcheck"
+    },
+    "featured": false,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "ragcheck treats a RAG pipeline as composable, typed components — Chunker, Embedder, Retriever, Generator, Judge — and measures the whole thing. It ships fixed, recursive, sentence-window and markdown-aware chunkers; a from-scratch Okapi BM25, dense cosine retrieval and hybrid reciprocal-rank fusion with a rerank hook; retrieval metrics (Recall@k, Precision@k, MRR, nDCG@k), reference metrics (exact match, token F1, ROUGE-L) and RAGAS-style faithfulness, answer relevance and context precision/recall via a structured LLM-as-judge. Providers for OpenAI, Anthropic, Groq and Ollama sit behind one interface, with a deterministic hashing embedder and judge so the entire suite runs offline in CI. The `ragcheck compare` command fails a build when a metric regresses past a threshold.",
+    "highlights": [
+      "Regression gate for CI: `ragcheck compare baseline.json current.json --fail-on 'ndcg@5<-0.02'` exits non-zero on regressions — switching hybrid to dense-only retrieval was caught at −5.9% nDCG",
+      "Grid runner sweeps chunk sizes × retrievers in one command; the README's table shows all 9 configurations on the bundled corpus running in 0.35s",
+      "Hypothesis property tests prove chunkers never lose content and stay within size limits, and that RRF is order-invariant; BM25 verified against hand-computed scores",
+      "178 tests, 99.4% coverage, mypy --strict, ruff; built wheel installs into a fresh venv; trusted-publishing release workflow ready for PyPI",
+      "Self-contained HTML report with inline-SVG charts — no CDN, no JS dependencies"
+    ],
+    "metrics": [
+      {
+        "label": "Coverage",
+        "value": "99.4%"
+      },
+      {
+        "label": "Tests",
+        "value": "178"
+      },
+      {
+        "label": "Metrics implemented",
+        "value": "12"
+      },
+      {
+        "label": "Quickstart runtime",
+        "value": "<1s"
+      }
+    ],
+    "learnings": "Evaluation code is only useful if people can run it in CI, so every metric had to have a deterministic offline path — that constraint shaped the whole design. It also exposed how easy it is to fool yourself: faithfulness was a perfect 1.0 on the sample corpus because the extractive generator can only copy from context, which is a property of the generator, not evidence the metric works."
+  },
+  {
     "title": "lsmkv — LSM-Tree Key-Value Store",
     "tagline": "Persistent key-value store in Rust with an LSM-tree storage engine and a Redis-protocol server — WAL, bloom-filtered SSTables, leveled compaction, and crash-recovery tests that kill the real server mid-write.",
     "emoji": "🗃️",
