@@ -547,6 +547,8 @@
     document.addEventListener("projects:rendered", observeScrollBlocks);
     stageOffscreen();
     await boot();
+    // measure frames with the final web fonts, not the fallback
+    try { await Promise.race([document.fonts.ready, wait(1200)]); } catch (e) {}
     startLoop();
     await runHeroBuild();
   })();

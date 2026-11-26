@@ -175,7 +175,6 @@ function renderProject(p, idx, pos) {
   const num = pad2(pos + 1);
   const classes = ["work-item", "reveal"];
   if (p.featured) classes.push("featured");
-  if (pos === 0) classes.push("lead");
 
   const meta = [p.year, p.role].filter(Boolean).map(escapeHtml).join(" · ");
   const badge = p.featured ? `<span class="chip-flagship">Flagship</span>` : "";
@@ -189,7 +188,7 @@ function renderProject(p, idx, pos) {
     media = isVideo
       ? `<div class="work-media"><video src="${escapeHtml(p.image)}" autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(p.title)} demo"></video></div>`
       : `<div class="work-media"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)} preview" loading="lazy" /></div>`;
-  } else if (pos !== 0) {
+  } else {
     media = `<div class="work-media work-media-empty" aria-hidden="true"><span>${escapeHtml(p.emoji || "📁")}</span></div>`;
   }
 
@@ -198,6 +197,9 @@ function renderProject(p, idx, pos) {
   ];
   if (p.links?.code) links.push(`<a class="work-link" href="${escapeHtml(p.links.code)}" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>`);
   if (p.links?.demo) links.push(`<a class="work-link" href="${escapeHtml(p.links.demo)}" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span></a>`);
+
+  // hover affordance inside the media box
+  if (media) media = media.replace(/<\/div>$/, `<span class="work-peek" aria-hidden="true">View details<b>↗</b></span></div>`);
 
   return `
     <article class="${classes.join(" ")}" data-project-index="${idx}" data-pos="${pos}" data-cursor="hover" data-build="fade" data-build-label="Work · ${num}">
