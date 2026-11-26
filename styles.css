@@ -1317,7 +1317,10 @@ body.no-scroll { overflow: hidden; }
 .agent-bar-replay:disabled { opacity: .5; cursor: progress; }
 
 @media (max-width: 767px) {
-  .agents .agent-layer, .agents .agent-bar, .sel-frame { display: none; }
+  /* phones get the full build too; the status bar just shrinks */
+  .agents .agent-bar { bottom: 10px; gap: 8px; padding: 5px 5px 5px 12px; font-size: 10px; letter-spacing: .08em; }
+  .agent-pill { font-size: 10px; padding: 2px 6px; }
+  .sel-label { font-size: 9px; }
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -101,18 +101,21 @@
   // ── Parking: a tidy 3-column stack in the bottom-right corner ──
   // (the hero's text column and CTA live bottom-left, so that corner stays clear;
   //  the stack sits above the centred status bar)
-  const SLOT_W = 100, ROW_H = 32, COLS = 3;
   function parkAgent(a) {
     const vw = document.documentElement.clientWidth, vh = innerHeight;
+    const narrow = vw < 768;
+    // phones: a tighter 4-column grid above the (shorter) status bar
+    const SLOT_W = narrow ? 82 : 100, ROW_H = narrow ? 28 : 32, COLS = narrow ? 4 : 3;
     const taken = new Set(agents.filter((o) => o !== a && o.slot).map((o) => o.slot.idx));
     let idx = 0;
     while (taken.has(idx)) idx++;
     a.slot = { idx };
     const col = idx % COLS, row = Math.floor(idx / COLS);
     // sit low in the corner unless the stack would collide with the centred status bar
-    const clearOfBar = vw - 104 - (COLS - 1) * SLOT_W > vw / 2 + 230;
-    const base = clearOfBar ? vh - 58 : vh - 100;
-    a.target = { mode: "view", x: vw - 104 - col * SLOT_W, y: base - row * ROW_H };
+    const clearOfBar = !narrow && vw - 104 - (COLS - 1) * SLOT_W > vw / 2 + 230;
+    const base = clearOfBar ? vh - 58 : vh - (narrow ? 76 : 100);
+    const right = narrow ? 12 : 104;
+    a.target = { mode: "view", x: Math.max(8, vw - right - 70 - col * SLOT_W), y: base - row * ROW_H };
     a.el.classList.add("parked");
   }
 

@@ -18,11 +18,10 @@
   <link rel="stylesheet" href="styles.css" />
   <script>
     /* Agents mode is decided before first paint so the "live build" never flashes.
-       Wide screens only; reduced motion gets the finished site with static cursors. */
+       All screen sizes; reduced motion gets the finished site with static cursors. */
     (function () {
       var d = document.documentElement;
       try {
-        if (!matchMedia("(min-width: 768px)").matches) return;
         d.classList.add("agents");
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         d.classList.add("agents-anim");
