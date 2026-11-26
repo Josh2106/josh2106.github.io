@@ -1,7 +1,13 @@
 // ─────────────────────────────────────────────────────────
 // "AI agents building the site live" — Figma-multiplayer style.
-// Boot screen → 12 agent cursors fly in → hero is assembled element
-// by element under selection frames → lower sections build on scroll.
+//
+// Boot screen → 12 agent cursors enter from the edges and go straight to
+// their hero blocks. For every block an agent DRAWS the selection frame by
+// tracing its rectangle (TL → TR → BR → BL → TL), then the box fills, the
+// frame dissolves and the agent parks at the nearest viewport edge.
+// Lower sections are built the same way as they scroll into view.
+//
+// Cursors never wander: an agent is either working on a block or parked.
 // Vanilla JS, no libraries. All content is in the DOM from the start;
 // unbuilt blocks are only visually hidden (opacity) under html.agents-anim.
 // ─────────────────────────────────────────────────────────
@@ -15,7 +21,18 @@
   const qsa = (s, r = document) => [...r.querySelectorAll(s)];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const rand = (a, b) => a + Math.random() * (b - a);
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  // ── Clock that stops while paused ───────────────────────
+  let paused = false;
+  let pausedAt = 0, pausedTotal = 0;
+  const clock = () => (paused ? pausedAt : performance.now()) - pausedTotal;
+  /** setTimeout-style wait that does not advance while paused */
+  async function pwait(ms) {
+    const end = clock() + ms;
+    while (clock() < end) await wait(Math.min(40, Math.max(8, end - clock())));
+  }
 
   // ── Agents ──────────────────────────────────────────────
   const AGENTS = [
@@ -39,6 +56,13 @@
   layer.setAttribute("aria-hidden", "true");
   document.body.appendChild(layer);
 
+  /*
+   * Agent target modes (resolved to viewport coords every frame):
+   *   { mode: "el",  els, fx, fy } – follow a point on live elements
+   *   { mode: "doc", x, y }        – a fixed document point (scrolls with the page)
+   *   { mode: "view", x, y }       – a fixed viewport point (parking spot)
+   *   { mode: "pen" }              – position is set directly by a frame trace
+   */
   const agents = AGENTS.map(([name, c, ink], i) => {
     const el = document.createElement("div");
     el.className = "agent";
@@ -48,25 +72,19 @@
     layer.appendChild(el);
     return {
       name, el, i,
-      x: -60, y: -60, vx: 0, vy: 0,      // position / velocity (viewport px)
-      tx: -60, ty: -60,                  // free target
-      attach: null,                      // { els, fx, fy } follow an element
+      x: -80, y: -80, vx: 0, vy: 0,
+      tx: -80, ty: -80,
+      target: { mode: "view", x: -80, y: -80 },
       busy: false,
-      nextIdle: 0,
+      queue: [],
+      slot: null,
+      lastX: innerWidth / 2, lastY: innerHeight / 2,
       phase: Math.random() * Math.PI * 2,
-      jitterSpeed: rand(1.2, 2.2),
-      k: rand(0.05, 0.075),              // spring stiffness (~lerp 0.06–0.1 feel)
-      damp: rand(0.72, 0.78),            // < 1 → slight overshoot
+      k: rand(0.085, 0.1),   // spring stiffness
+      damp: rand(0.74, 0.78) // < 1 → slight overshoot
     };
   });
-
-  // Elements idle agents like to hover near
-  const IDLE_SELECTORS = [
-    ".nav-links a", ".brand", ".hero-name", ".hero-role", ".hero-portrait",
-    ".hero-cta .btn", ".hero-stats .stat", ".section-head .display",
-    ".work-item", ".work-title", ".tag", ".contact-row", ".timeline-role",
-    ".about-card", ".cert-card", ".skill-group h3",
-  ];
+  const byName = (n) => agents.find((a) => a.name === n);
 
   function unionRect(els) {
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
@@ -80,58 +98,162 @@
     return { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t };
   }
 
-  function randomIdleTarget(a) {
-    const vw = innerWidth, vh = innerHeight;
-    if (Math.random() < 0.72) {
-      // Try a few times to find a real element currently on screen
-      for (let n = 0; n < 4; n++) {
-        const cands = qsa(pick(IDLE_SELECTORS));
-        if (!cands.length) continue;
-        const rc = pick(cands).getBoundingClientRect();
-        if (rc.bottom < 40 || rc.top > vh - 60 || rc.right < 0 || rc.left > vw) continue;
-        a.tx = rc.left + rc.width * rand(0.15, 0.85);
-        a.ty = Math.max(70, Math.min(vh - 90, rc.top + rc.height * rand(0.2, 0.8)));
-        return;
+  // ── Parking: a tidy 3-column stack in the bottom-right corner ──
+  // (the hero's text column and CTA live bottom-left, so that corner stays clear;
+  //  the stack sits above the centred status bar)
+  const SLOT_W = 100, ROW_H = 32, COLS = 3;
+  function parkAgent(a) {
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
+    const taken = new Set(agents.filter((o) => o !== a && o.slot).map((o) => o.slot.idx));
+    let idx = 0;
+    while (taken.has(idx)) idx++;
+    a.slot = { idx };
+    const col = idx % COLS, row = Math.floor(idx / COLS);
+    // sit low in the corner unless the stack would collide with the centred status bar
+    const clearOfBar = vw - 104 - (COLS - 1) * SLOT_W > vw / 2 + 230;
+    const base = clearOfBar ? vh - 58 : vh - 100;
+    a.target = { mode: "view", x: vw - 104 - col * SLOT_W, y: base - row * ROW_H };
+    a.el.classList.add("parked");
+  }
+
+  // ── Selection frames (reusable pool, drawn edge by edge) ─
+  const framePool = [];
+  function getFrame() {
+    let f = framePool.find((x) => !x._busy);
+    if (!f) {
+      f = document.createElement("div");
+      f.className = "sel-frame";
+      f.setAttribute("aria-hidden", "true");
+      f.innerHTML =
+        '<span class="sel-label"></span>' +
+        '<i class="e et"></i><i class="e er"></i><i class="e eb"></i><i class="e el"></i>' +
+        '<i class="h tl"></i><i class="h tr"></i><i class="h br"></i><i class="h bl"></i>';
+      document.body.appendChild(f);
+      f._edges = qsa(".e", f);
+      f._handles = qsa(".h", f);
+      framePool.push(f);
+    }
+    f._busy = true;
+    f.className = "sel-frame";
+    f._edges.forEach((e) => (e.style.transform = "scale(0)"));
+    return f;
+  }
+  function releaseFrame(f) {
+    f.classList.add("out");
+    setTimeout(() => { f._busy = false; f.className = "sel-frame"; }, 320);
+  }
+
+  // Active traces (advanced by the rAF loop)
+  const traces = new Set();
+
+  /** Frame rectangle (document coords) around els, padded and clamped to the page width */
+  function frameRectFor(els) {
+    const rc = unionRect(els);
+    if (!rc) return null;
+    const pad = 6, maxR = document.documentElement.clientWidth - 3;
+    const left = Math.max(3, rc.left - pad);
+    const right = Math.min(maxR, rc.right + pad);
+    const top = rc.top - pad;
+    return { x: left + scrollX, y: Math.max(3, top + scrollY), w: right - left, h: rc.height + pad * 2 };
+  }
+
+  /** Draw the frame: the agent traces TL → TR → BR → BL → TL, the outline follows the pen. */
+  function traceFrame(agent, f, R) {
+    return new Promise((resolve) => {
+      const W = R.w, H = R.h;
+      // time per edge ∝ edge length (with a floor), whole loop 600–900ms
+      const total = clamp(600 + (W + H) * 0.12, 600, 900);
+      const lens = [W, H, W, H];
+      const floor = (W + H) * 2 * 0.12;
+      const weights = lens.map((l) => Math.max(l, floor));
+      const sum = weights.reduce((s, v) => s + v, 0);
+      const durs = weights.map((w) => (w / sum) * total);
+      f.style.left = `${R.x}px`;
+      f.style.top = `${R.y}px`;
+      f.style.width = `${W}px`;
+      f.style.height = `${H}px`;
+      f.classList.add("drawing");
+      f._handles[0].classList.add("pop"); // TL appears where the pen lands
+      agent.target = { mode: "pen" };
+      traces.add({ agent, f, R, durs, start: clock(), resolve, lastSeg: -1 });
+    });
+  }
+
+  /** Advance every active trace — called from the rAF loop (writes only). */
+  function stepTraces(now) {
+    for (const tr of traces) {
+      const { agent, f, R, durs } = tr;
+      let t = now - tr.start, seg = 0;
+      while (seg < 4 && t > durs[seg]) { t -= durs[seg]; seg++; }
+      const p = seg < 4 ? easeInOut(clamp(t / durs[seg], 0, 1)) : 1;
+      const E = f._edges;
+      // Edge scales: completed edges = 1, current edge = p, upcoming = 0
+      const s = [0, 1, 2, 3].map((i) => (i < seg ? 1 : i === seg ? p : 0));
+      E[0].style.transform = `scaleX(${s[0]})`; // top   (grows → right)
+      E[1].style.transform = `scaleY(${s[1]})`; // right (grows ↓)
+      E[2].style.transform = `scaleX(${s[2]})`; // bottom(grows ← left)
+      E[3].style.transform = `scaleY(${s[3]})`; // left  (grows ↑)
+      // Pen position in document coords
+      let px, py;
+      if (seg === 0) { px = R.x + R.w * p; py = R.y; }
+      else if (seg === 1) { px = R.x + R.w; py = R.y + R.h * p; }
+      else if (seg === 2) { px = R.x + R.w * (1 - p); py = R.y + R.h; }
+      else if (seg === 3) { px = R.x; py = R.y + R.h * (1 - p); }
+      else { px = R.x; py = R.y; }
+      agent.x = px - scrollX; agent.y = py - scrollY; agent.vx = agent.vy = 0;
+      // corner handles pop as each corner is reached; label after the first edge
+      if (seg !== tr.lastSeg) {
+        for (let c = 1; c <= Math.min(seg, 3); c++) f._handles[c].classList.add("pop");
+        if (seg >= 1) f.classList.add("labelled");
+        tr.lastSeg = seg;
+      }
+      if (seg >= 4) {
+        f._handles.forEach((h) => h.classList.add("pop"));
+        f.classList.add("closed");
+        traces.delete(tr);
+        tr.resolve();
       }
     }
-    a.tx = rand(vw * 0.06, vw * 0.9);
-    a.ty = rand(80, vh - 100);
   }
 
   // ── Motion loop (rAF): batch reads, then writes ─────────
-  let paused = false;
   let running = false;
   let lastT = performance.now();
 
-  function frame(now) {
-    const dt = Math.min(2.5, (now - lastT) / 16.667); // frames elapsed, clamped
-    lastT = now;
-
+  function frame(nowReal) {
+    const dt = Math.min(3, (nowReal - lastT) / 16.667);
+    lastT = nowReal;
     if (!paused) {
-      // READ phase — all layout reads happen here, before any style writes
+      const now = clock();
+      // READ phase — every layout read for this frame happens here
       for (const a of agents) {
-        if (a.attach) {
-          const rc = unionRect(a.attach.els);
+        const T = a.target;
+        if (T.mode === "el") {
+          const rc = unionRect(T.els);
           if (rc) {
-            const fx = typeof a.attach.fx === "function" ? a.attach.fx(now) : a.attach.fx;
-            a.tx = rc.left + rc.width * fx;
-            a.ty = rc.top + rc.height * a.attach.fy;
+            a.tx = rc.left + rc.width * T.fx + (T.ox || 0);
+            a.ty = rc.top + rc.height * T.fy + (T.oy || 0);
           }
-        } else if (!a.busy && now > a.nextIdle) {
-          randomIdleTarget(a);
-          a.nextIdle = now + rand(2000, 5000);
+        } else if (T.mode === "doc") {
+          a.tx = T.x - scrollX; a.ty = T.y - scrollY;
+        } else if (T.mode === "view") {
+          a.tx = T.x; a.ty = T.y;
         }
       }
-      // PHYSICS + WRITE phase
+      // WRITE phase
+      stepTraces(now);
+      const t = now / 1000;
       for (const a of agents) {
-        const ax = (a.tx - a.x) * a.k, ay = (a.ty - a.y) * a.k;
-        a.vx = (a.vx + ax * dt) * Math.pow(a.damp, dt);
-        a.vy = (a.vy + ay * dt) * Math.pow(a.damp, dt);
-        a.x += a.vx * dt;
-        a.y += a.vy * dt;
-        const t = now / 1000;
-        const jx = Math.sin(t * a.jitterSpeed + a.phase) * 2;
-        const jy = Math.cos(t * a.jitterSpeed * 0.8 + a.phase * 1.3) * 2;
+        if (a.target.mode !== "pen") {
+          const ax = (a.tx - a.x) * a.k, ay = (a.ty - a.y) * a.k;
+          a.vx = (a.vx + ax * dt) * Math.pow(a.damp, dt);
+          a.vy = (a.vy + ay * dt) * Math.pow(a.damp, dt);
+          a.x += a.vx * dt;
+          a.y += a.vy * dt;
+        }
+        // tiny breathing jitter (±1.5px) so nobody looks frozen
+        const jx = Math.sin(t * 1.6 + a.phase) * 1.5;
+        const jy = Math.cos(t * 1.25 + a.phase * 1.3) * 1.5;
         a.el.style.transform = `translate3d(${(a.x + jx).toFixed(1)}px, ${(a.y + jy).toFixed(1)}px, 0)`;
       }
     }
@@ -147,65 +269,21 @@
 
   function placeAgent(a, x, y) {
     a.x = a.tx = x; a.y = a.ty = y; a.vx = a.vy = 0;
+    a.target = { mode: "view", x, y };
     a.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
 
-  function flyIn() {
-    const vw = innerWidth, vh = innerHeight;
+  /** Put every agent just outside a random viewport edge, ready to enter. */
+  function stageOffscreen() {
+    const vw = document.documentElement.clientWidth, vh = innerHeight;
     agents.forEach((a, i) => {
       const edge = i % 4;
-      const sx = edge === 1 ? vw + 60 : edge === 3 ? -60 : rand(0, vw);
-      const sy = edge === 0 ? -60 : edge === 2 ? vh + 60 : rand(0, vh);
+      const sx = edge === 1 ? vw + 70 : edge === 3 ? -70 : rand(0.1, 0.9) * vw;
+      const sy = edge === 0 ? -70 : edge === 2 ? vh + 70 : rand(0.15, 0.85) * vh;
       placeAgent(a, sx, sy);
-      // scattered landing spots on a loose grid so they don't clump
-      const col = i % 4, row = Math.floor(i / 4);
-      a.tx = vw * (0.12 + col * 0.24) + rand(-60, 60);
-      a.ty = vh * (0.22 + row * 0.26) + rand(-50, 50);
-      a.nextIdle = performance.now() + rand(1800, 3800);
+      a.lastX = sx; a.lastY = clamp(sy, 0, vh);
       a.el.classList.add("on");
     });
-  }
-
-  // ── Selection frames (reusable pool) ────────────────────
-  const framePool = [];
-  function getFrame() {
-    let f = framePool.find((x) => !x._busy);
-    if (!f) {
-      f = document.createElement("div");
-      f.className = "sel-frame";
-      f.setAttribute("aria-hidden", "true");
-      f.innerHTML = '<span class="sel-label"></span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i>';
-      document.body.appendChild(f);
-      framePool.push(f);
-    }
-    f._busy = true;
-    return f;
-  }
-  function showFrame(els, label) {
-    const rc = unionRect(els);
-    const f = getFrame();
-    if (!rc) return f;
-    const pad = 6;
-    // Document coordinates, so frames stay glued to content while scrolling.
-    // Clamp horizontally so a full-width element's frame never pokes past the edge.
-    const maxR = document.documentElement.clientWidth - 3;
-    const left = Math.max(3, rc.left - pad);
-    const right = Math.min(maxR, rc.right + pad);
-    f.style.left = `${left + scrollX}px`;
-    f.style.top = `${Math.max(3, rc.top + scrollY - pad)}px`;
-    f.style.width = `${right - left}px`;
-    f.style.height = `${rc.height + pad * 2}px`;
-    f.firstChild.textContent = label;
-    f.classList.remove("out");
-    // force style flush once, then animate in
-    void f.offsetWidth;
-    f.classList.add("in");
-    return f;
-  }
-  function hideFrame(f) {
-    f.classList.remove("in");
-    f.classList.add("out");
-    setTimeout(() => { f._busy = false; f.classList.remove("out"); }, 320);
   }
 
   // ── Progress / status bar ───────────────────────────────
@@ -218,15 +296,13 @@
     pctEl.textContent = `${Math.round((built / all.length) * 100)}%`;
   }
 
-  // ── Build one element ───────────────────────────────────
+  // ── Fill ────────────────────────────────────────────────
   const CHAR_MS = 28;
-
   function contentDuration(el) {
     if (el.dataset.build === "type") return Math.max(380, el.textContent.trim().length * CHAR_MS);
     if (el.dataset.build === "soft") return 900;
     return 520;
   }
-
   function reveal(el) {
     if (el.dataset.build === "type") {
       const n = Math.max(1, el.textContent.trim().length);
@@ -239,88 +315,108 @@
     }
   }
 
-  function nearestFreeAgent(rc) {
-    const cx = rc ? rc.left + rc.width / 2 : innerWidth / 2;
-    const cy = rc ? rc.top + rc.height / 2 : innerHeight / 2;
+  // ── One block: approach → trace frame → fill → dissolve ─
+  const claimed = new WeakSet(); // blocks already assigned to an agent
+
+  async function runTask(agent, job) {
+    const els = job.els.filter((e) => e && !e.classList.contains("built"));
+    if (!els.length) return;
+    const label = `${agent.name} · ${job.label || els[0].dataset.buildLabel || "Block"}`;
+    agent.el.classList.remove("parked");
+    agent.el.classList.add("working");
+    agent.slot = null;
+
+    // 1. Glide to the block's top-left corner (follows the element if the page scrolls)
+    agent.target = { mode: "el", els, fx: 0, fy: 0, ox: -6, oy: -6 };
+    const t0 = clock();
+    let settled = 0;
+    while (clock() - t0 < 1400) {
+      await pwait(30);
+      const dist = Math.hypot(agent.tx - agent.x, agent.ty - agent.y);
+      settled = dist < 10 ? settled + 1 : 0;
+      if (settled >= 2) break;
+    }
+
+    // 2. Draw the frame
+    const R = frameRectFor(els);
+    const f = getFrame();
+    f.firstChild.textContent = label;
+    if (R) await traceFrame(agent, f, R);
+
+    // 3. Park just outside the frame's top-right corner, then fill
+    if (R) agent.target = { mode: "doc", x: R.x + R.w + 10, y: R.y - 6 };
+    await pwait(100);
+    els.forEach(reveal);
+    updatePct();
+    const dur = Math.max(...els.map(contentDuration));
+    await pwait(dur + 300);
+
+    // 4. Dissolve
+    releaseFrame(f);
+    agent.el.classList.remove("working");
+    if (R) { agent.lastX = R.x + R.w - scrollX; agent.lastY = R.y - scrollY; }
+  }
+
+  async function agentWorker(agent) {
+    if (agent.busy) return;
+    agent.busy = true;
+    while (agent.queue.length) {
+      const job = agent.queue.shift();
+      if (job.delay) await pwait(job.delay);
+      await runTask(agent, job);
+      job.done && job.done();
+    }
+    agent.busy = false;
+    parkAgent(agent);
+  }
+
+  function assign(agent, job) {
+    return new Promise((resolve) => {
+      job.done = resolve;
+      agent.queue.push(job);
+      agentWorker(agent);
+    });
+  }
+
+  /** Nearest idle (parked) agent; otherwise the one with the shortest queue. */
+  function pickAgent(rc, exclude) {
+    const cx = rc ? rc.left : innerWidth / 2, cy = rc ? rc.top : innerHeight / 2;
     let best = null, bestD = Infinity;
     for (const a of agents) {
-      if (a.busy) continue;
+      if (a.busy || exclude.has(a)) continue;
       const d = (a.x - cx) ** 2 + (a.y - cy) ** 2;
       if (d < bestD) { bestD = d; best = a; }
     }
-    return best || pick(agents);
+    if (best) return best;
+    return agents.filter((a) => !exclude.has(a)).sort((a, b) => a.queue.length - b.queue.length)[0] || agents[0];
   }
 
-  /**
-   * An agent glides to `els`, a selection frame snaps around them,
-   * the content appears, the frame dissolves, the agent drifts off.
-   */
-  async function buildTask(els, opts = {}) {
-    els = els.filter((e) => e && !e.classList.contains("built"));
-    if (!els.length) return;
-    const rc0 = unionRect(els);
-    const agent = opts.agent || nearestFreeAgent(rc0);
-    const label = `${agent.name} · ${opts.label || els[0].dataset.buildLabel || "Block"}`;
-    const isType = els[0].dataset.build === "type";
-    const dur = Math.max(...els.map(contentDuration));
-
-    agent.busy = true;
-    agent.attach = { els, fx: rand(0.55, 0.9), fy: rand(0.35, 0.85) };
-    agent.el.classList.add("working");
-    await wait(opts.travel ?? 420);
-
-    const f = showFrame(els, label);
-    await wait(110);
-
-    if (isType) {
-      // ride along with the "typing" caret
-      const t0 = performance.now();
-      agent.attach = { els, fx: (now) => Math.min(1, (now - t0) / dur) * 0.98 + 0.02, fy: 0.85 };
-    }
-    els.forEach(reveal);
-    updatePct();
-    await wait(dur + 300);
-
-    hideFrame(f);
-    agent.attach = null;
-    agent.busy = false;
-    agent.el.classList.remove("working");
-    agent.tx = agent.x + rand(-160, 160);
-    agent.ty = Math.max(70, Math.min(innerHeight - 90, agent.y + rand(-90, 120)));
-    agent.nextIdle = performance.now() + rand(900, 2600);
-  }
-
-  // ── Hero build sequence (~6s) ───────────────────────────
+  // ── Hero build: distinct agents, staggered, several frames in parallel ─
   const hero = qs("#top");
   const nameLines = qsa(".hero-name > [data-build]");
   const HERO_STEPS = [
-    { els: () => [qs(".nav")],                             agent: "Infra",      gap: 380 },
-    { els: () => [qs(".hero-eyebrow")],                    agent: "Copywriter", gap: 360 },
-    { els: () => [nameLines[0]],                           agent: "Typesetter", gap: 420, label: "Hero · Name" },
-    { els: () => [nameLines[1]],                           agent: "Hero",       gap: 460, label: "Hero · Name" },
-    { els: () => [qs(".hero-role")],                       agent: "Palette",    gap: 520 },
-    { els: () => [qs(".hero-bio"), qs(".hero-typer")],     agent: "Copywriter", gap: 520 },
-    { els: () => [qs(".hero-cta")],                        agent: "Ship",       gap: 440 },
-    { els: () => [qs(".hero-caption")],                    agent: "A11y",       gap: 380 },
-    { els: () => [qs(".hero-portrait")],                   agent: "Cutout",     gap: 520 },
-    { els: () => [qs(".hero-stats")],                      agent: "Data",       gap: 520 },
-    { els: () => [qs(".hero-backdrop")],                   agent: "Layout",     gap: 0, fy: 0.5 },
+    { els: () => [qs(".nav")],                         agent: "Infra" },
+    { els: () => [qs(".hero-eyebrow")],                agent: "Copywriter" },
+    { els: () => [nameLines[0]],                       agent: "Typesetter", label: "Hero · Name" },
+    { els: () => [nameLines[1]],                       agent: "Hero",       label: "Hero · Name" },
+    { els: () => [qs(".hero-role")],                   agent: "Palette" },
+    { els: () => [qs(".hero-bio"), qs(".hero-typer")], agent: "QA" },
+    { els: () => [qs(".hero-cta")],                    agent: "Ship" },
+    { els: () => [qs(".hero-caption")],                agent: "A11y" },
+    { els: () => [qs(".hero-portrait")],               agent: "Cutout" },
+    { els: () => [qs(".hero-stats")],                  agent: "Data" },
+    { els: () => [qs(".hero-backdrop")],               agent: "Layout" },
   ];
+  const HERO_STAGGER = 230;
   const heroTargets = () => qsa("[data-build]", hero).concat([qs(".nav")]);
 
-  let heroRun = 0;
-  async function runHeroBuild() {
-    const run = ++heroRun;
-    const tasks = [];
-    for (const step of HERO_STEPS) {
-      if (run !== heroRun) return;
-      const agent = agents.find((a) => a.name === step.agent);
-      // If that agent is still busy from a previous step, borrow the nearest free one.
-      const who = agent && !agent.busy ? agent : undefined;
-      tasks.push(buildTask(step.els(), { agent: who, label: step.label }));
-      await wait(step.gap);
-    }
-    await Promise.all(tasks);
+  function runHeroBuild() {
+    const jobs = HERO_STEPS.map((step, i) =>
+      assign(byName(step.agent), { els: step.els(), label: step.label, delay: i * HERO_STAGGER })
+    );
+    // the one agent without a hero block just walks in and parks
+    agents.filter((a) => !HERO_STEPS.some((s) => s.agent === a.name) && !a.busy).forEach(parkAgent);
+    return Promise.all(jobs);
   }
 
   function resetHero() {
@@ -339,22 +435,27 @@
   const scrollIO = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      const tallEnough = e.intersectionRatio >= 0.2 || e.intersectionRect.height >= innerHeight * 0.4;
-      if (!tallEnough) continue;
+      const enough = e.intersectionRatio >= 0.2 || e.intersectionRect.height >= innerHeight * 0.4;
+      if (!enough) continue;
       scrollIO.unobserve(e.target);
-      if (!e.target.classList.contains("built")) scrollQueue.push(e.target);
+      if (!e.target.classList.contains("built") && !claimed.has(e.target)) scrollQueue.push(e.target);
     }
-    if (scrollQueue.length && !flushTimer) flushTimer = setTimeout(flushScrollQueue, 30);
+    if (scrollQueue.length && !flushTimer) flushTimer = setTimeout(flushScrollQueue, 40);
   }, { threshold: [0, 0.2, 0.4] });
 
   function flushScrollQueue() {
     flushTimer = null;
-    // order by on-screen position so they build top-to-bottom, left-to-right
     const q = scrollQueue.splice(0);
-    const rects = q.map((el) => el.getBoundingClientRect());
+    const rects = q.map((el) => el.getBoundingClientRect()); // one batched read
+    const used = new Set();
     q.map((el, i) => ({ el, r: rects[i] }))
       .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left)
-      .forEach(({ el }, i) => setTimeout(() => buildTask([el], { travel: 380 }), i * 150));
+      .forEach(({ el, r }, i) => {
+        claimed.add(el);
+        const agent = pickAgent(r, used);
+        used.add(agent);
+        assign(agent, { els: [el], delay: i * 150 });
+      });
   }
 
   function observeScrollBlocks() {
@@ -390,7 +491,8 @@
   const replayBtn = qs("#agent-replay");
   if (pauseBtn) {
     pauseBtn.addEventListener("click", () => {
-      paused = !paused;
+      if (!paused) { pausedAt = performance.now(); paused = true; }
+      else { pausedTotal += performance.now() - pausedAt; paused = false; }
       pauseBtn.setAttribute("aria-pressed", String(paused));
       pauseBtn.setAttribute("aria-label", paused ? "Resume agent cursors" : "Pause agent cursors");
       bar && bar.classList.toggle("paused", paused);
@@ -407,7 +509,7 @@
         scrollTo({ top: 0, behavior: "instant" });
       }
       resetHero();
-      await wait(250);
+      await wait(200);
       await runHeroBuild();
       replayBtn.disabled = false;
     });
@@ -443,16 +545,15 @@
   (async () => {
     observeScrollBlocks();
     document.addEventListener("projects:rendered", observeScrollBlocks);
+    stageOffscreen();
     await boot();
-    flyIn();
     startLoop();
-    await wait(450);
     await runHeroBuild();
   })();
 
-  // Safety net: nothing stays hidden longer than ~9s after load, even if a timer was throttled.
+  // Safety net: the hero is never hidden longer than ~10s, even if timers were throttled.
   setTimeout(() => {
     heroTargets().filter((el) => !el.classList.contains("built")).forEach(reveal);
     updatePct();
-  }, 9000);
+  }, 10000);
 })();

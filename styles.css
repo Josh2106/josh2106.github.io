@@ -1201,6 +1201,7 @@ body.no-scroll { overflow: hidden; }
   will-change: transform;
 }
 .agent.on { opacity: 1; }
+.agent.on.parked { opacity: .8; }
 .agent-arrow {
   width: 16px; height: 16px;
   margin: -1px 0 0 -1px;
@@ -1230,28 +1231,34 @@ body.no-scroll { overflow: hidden; }
 .agent.working .agent-pill i { opacity: .8; animation: pill-blink .5s steps(1) infinite; }
 @keyframes pill-blink { 50% { opacity: .25; } }
 
-/* Selection frame (Figma-blue) */
+/* Selection frame (Figma-blue) — drawn edge by edge by the agent's trace */
 .sel-frame {
   position: absolute; left: 0; top: 0;
   z-index: 240;
   pointer-events: none;
-  border: 1px solid #4f8ef7;
   opacity: 0;
-  transform: scale(1.015);
-  transition: opacity .18s var(--ease), transform .25s var(--ease);
 }
-.sel-frame.in { opacity: 1; transform: none; }
-.sel-frame.out { opacity: 0; transform: none; transition: opacity .3s var(--ease); }
+.sel-frame.drawing { opacity: 1; }
+.sel-frame.out { opacity: 0; transition: opacity .3s var(--ease); }
+.sel-frame .e { position: absolute; background: #4f8ef7; transform: scale(0); }
+.sel-frame .et { left: 0; top: 0; width: 100%; height: 1px; transform-origin: 0 50%; }
+.sel-frame .er { right: 0; top: 0; width: 1px; height: 100%; transform-origin: 50% 0; }
+.sel-frame .eb { right: 0; bottom: 0; width: 100%; height: 1px; transform-origin: 100% 50%; }
+.sel-frame .el { left: 0; bottom: 0; width: 1px; height: 100%; transform-origin: 50% 100%; }
+.sel-frame.closed { background: rgba(79, 142, 247, .035); transition: background-color .3s; }
 .sel-frame .h {
   position: absolute;
   width: 6px; height: 6px;
   background: #fff;
   border: 1px solid #4f8ef7;
+  transform: scale(0);
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
 }
-.sel-frame .tl { left: -4px; top: -4px; }
-.sel-frame .tr { right: -4px; top: -4px; }
-.sel-frame .bl { left: -4px; bottom: -4px; }
-.sel-frame .br { right: -4px; bottom: -4px; }
+.sel-frame .h.pop { transform: scale(1); }
+.sel-frame .tl { left: -3px; top: -3px; }
+.sel-frame .tr { right: -3px; top: -3px; }
+.sel-frame .bl { left: -3px; bottom: -3px; }
+.sel-frame .br { right: -3px; bottom: -3px; }
 .sel-label {
   position: absolute; left: -1px; bottom: 100%;
   margin-bottom: 3px;
@@ -1262,7 +1269,11 @@ body.no-scroll { overflow: hidden; }
   letter-spacing: .02em;
   white-space: nowrap;
   border-radius: 2px 2px 2px 0;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity .2s, transform .2s var(--ease);
 }
+.sel-frame.labelled .sel-label { opacity: 1; transform: none; }
 
 /* Status bar */
 .agent-bar { display: none; }
