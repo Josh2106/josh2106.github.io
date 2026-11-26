@@ -1,15 +1,167 @@
 [
   {
+    "title": "lsmkv — LSM-Tree Key-Value Store",
+    "tagline": "Persistent key-value store in Rust with an LSM-tree storage engine and a Redis-protocol server — WAL, bloom-filtered SSTables, leveled compaction, and crash-recovery tests that kill the real server mid-write.",
+    "emoji": "🗃️",
+    "image": null,
+    "tags": [
+      "Rust",
+      "Storage Engines",
+      "LSM-Tree",
+      "Systems Programming",
+      "tokio",
+      "Redis Protocol"
+    ],
+    "links": {
+      "demo": null,
+      "code": "https://github.com/Josh2106/lsmkv"
+    },
+    "featured": true,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "A from-scratch storage engine built the way RocksDB and LevelDB are built: writes go to a CRC32-checksummed write-ahead log and an in-memory memtable, flush to immutable sorted SSTables with per-file bloom filters, and a background thread runs leveled compaction with tombstone cleanup. A manifest log makes restarts consistent, a directory lock stops two processes opening the same store, and deferred file deletion means range iterators survive a compaction happening underneath them. On top sits a tokio-based RESP2 server, so any Redis client can talk to it: GET/SET with EX/PX/NX/XX, INCR, TTL/EXPIRE, KEYS glob, DEL, DBSIZE, plus a custom RANGE command for ordered scans.",
+    "highlights": [
+      "Full LSM-tree engine: WAL with torn-tail truncation, BTreeMap memtable, block-structured SSTables with index + bloom filter + magic footer, sharded LRU block cache, leveled compaction, manifest log",
+      "Crash-safety proven by tests, not claimed: integration tests kill the real lsmkv-server process mid-write, reopen the data directory and verify every acknowledged write survives",
+      "Model-based testing: thousands of random put/delete/scan ops replayed against a BTreeMap oracle through flushes and compactions; RESP parser fuzzed with truncated and malformed frames",
+      "Bloom filters make negative lookups ~13× faster than hits: 2.6M reads/s on missing keys vs 199K on random hits (1M ops, 16B keys / 100B values, Ryzen 7 5800HS)",
+      "Measured write amplification (2.25 sequential, ~5 random after compaction settles) and documented it in the README instead of hiding it; on-disk format fully specified in ARCHITECTURE.md"
+    ],
+    "metrics": [
+      {
+        "label": "Bloom-miss reads/s",
+        "value": "2.6M"
+      },
+      {
+        "label": "Random reads/s (4 thr)",
+        "value": "662K"
+      },
+      {
+        "label": "Tests",
+        "value": "92"
+      },
+      {
+        "label": "Clippy warnings",
+        "value": "0"
+      }
+    ],
+    "learnings": "The engine was the easy part; the hard part was everything that happens when a process dies at the wrong moment. Torn WAL tails, half-written SSTables, a manifest that points at a file compaction already deleted — each of those needed a specific recovery rule and a test that actually produces the failure. I also learned that benchmark numbers on a laptop swing 2× run to run, so the README reports ranges rather than one flattering number."
+  },
+  {
+    "title": "raftlog — Raft Consensus in Go",
+    "tagline": "Raft consensus implemented from the paper in dependency-free Go: pre-vote, pipelined replication, ReadIndex reads, snapshots, membership changes — verified by a deterministic chaos simulator, a linearizability checker and mutation testing.",
+    "emoji": "🗳️",
+    "image": null,
+    "tags": [
+      "Go",
+      "Distributed Systems",
+      "Raft",
+      "Consensus",
+      "Linearizability",
+      "Simulation Testing"
+    ],
+    "links": {
+      "demo": null,
+      "code": "https://github.com/Josh2106/raftlog"
+    },
+    "featured": true,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "An implementation of Raft (Ongaro & Ousterhout) structured as a single-threaded deterministic state machine with a goroutine driver on top, so the same core can run in production and inside a simulator. It implements leader election with pre-vote and check-quorum, pipelined log replication with fast backtracking, the Figure 8 commit rule (no-op entry on leader change), linearizable reads via ReadIndex, snapshots with InstallSnapshot, single-server membership changes, and a crash-safe file storage with a CRC32C-framed WAL. A replicated key-value server (raftkv) and CLI (raftkvctl) run a real 3–5 node cluster over HTTP/JSON with /status and Prometheus metrics.",
+    "highlights": [
+      "Deterministic simulator: seeded virtual-clock network with delay, drop, duplication, reordering, partitions and crash/restart; asserts Election Safety, Leader Completeness and State Machine Safety on every step across 300 seeds",
+      "Ports of the MIT 6.5840 Lab 3A–3D test suite plus a scripted Figure 8 scenario; a Porcupine-style linearizability checker validates KV histories under chaos and is proven to catch an intentionally unsafe stale-read configuration",
+      "Mutation testing script breaks one safety rule at a time — all 6 mutants are caught; two initially survived, which led to adding the Figure 8 and no-check-quorum tests",
+      "Simulator found a real bug: lost tail messages of a replication burst stalled followers forever until idle-retry fallback was added",
+      "Measured: 1.5 µs/commit batched in-memory (~660K commits/s), 103 µs/commit with fsync (65× gain from write batching); live demo kills the leader with kill -9 and shows re-election, client failover and catch-up"
+    ],
+    "metrics": [
+      {
+        "label": "Commits/s (3 nodes)",
+        "value": "660K"
+      },
+      {
+        "label": "Mutants caught",
+        "value": "6/6"
+      },
+      {
+        "label": "Sim seeds passed",
+        "value": "300"
+      },
+      {
+        "label": "Runtime deps",
+        "value": "0"
+      }
+    ],
+    "learnings": "Raft looks simple in the paper and is brutal in the details: the Figure 8 case, when a snapshot can race an AppendEntries, what ReadIndex has to wait for. Writing the core as a pure state machine with no timers or goroutines was the single best decision — it made every bug reproducible from a seed, and it made mutation testing possible, which told me which of my tests were actually proving anything."
+  },
+  {
+    "title": "VaultGate — Secure Secrets & API-Key Platform",
+    "tagline": "Production-grade multi-tenant API for secrets and API-key management: EdDSA JWTs with key rotation, refresh-token reuse detection, RBAC, envelope encryption, a tamper-evident audit log, rate limiting and OpenTelemetry — 206 tests, 97.7% coverage.",
+    "emoji": "🔐",
+    "image": null,
+    "tags": [
+      "Python",
+      "FastAPI",
+      "Security",
+      "Cryptography",
+      "PostgreSQL",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "links": {
+      "demo": null,
+      "code": "https://github.com/Josh2106/vaultgate"
+    },
+    "featured": true,
+    "year": "2026",
+    "role": "Solo build",
+    "details": "A backend platform built to the standard of a real security product rather than a tutorial API. Organisations have members with owner/admin/member/viewer roles, projects, versioned secrets and scoped API keys. Authentication uses Argon2id passwords, account lockout, TOTP 2FA with recovery codes, short-lived Ed25519-signed JWTs with kid-based key rotation and a JWKS endpoint, and refresh tokens that are stored hashed, rotated on every use, and revoke the whole token family when reuse is detected. Secrets use envelope encryption (AES-256-GCM, a fresh data key per version, AAD bound to the row) under a rotatable master key. Every mutating request lands in an append-only, hash-chained audit log enforced by database triggers, with a CLI that verifies the chain.",
+    "highlights": [
+      "Security architecture documented as a STRIDE threat model and an OWASP API Security Top 10 mapping, with each threat linked to the test that verifies the control",
+      "Refresh-token rotation with reuse detection, API keys shown once and stored hashed with scopes and expiry, constant-time comparisons, enumeration-safe signup/login responses",
+      "Envelope encryption with master-key rotation and re-wrap command; hash-chained audit log with tamper-detection CLI; idempotency keys, cursor pagination, RFC 7807 errors, token-bucket rate limits (in-memory + Redis/Lua)",
+      "206 tests incl. parametrised RBAC matrix, Hypothesis property tests (any Unicode secret survives round-trip; fuzzed signup never 5xx), Alembic up/down migration tests — 97.7% branch coverage, ruff + mypy --strict clean",
+      "Full delivery path: multi-stage non-root Dockerfile, compose stack with Postgres/Redis/otel-collector/Prometheus/Grafana, hardened K8s manifests (HPA, PDB, NetworkPolicy, restricted PodSecurity), Terraform ECS Fargate skeleton, GitHub Actions with pip-audit, Trivy, kubeconform"
+    ],
+    "metrics": [
+      {
+        "label": "Tests",
+        "value": "206"
+      },
+      {
+        "label": "Branch coverage",
+        "value": "97.7%"
+      },
+      {
+        "label": "mypy --strict",
+        "value": "clean"
+      },
+      {
+        "label": "OWASP API Top 10",
+        "value": "10/10 mapped"
+      }
+    ],
+    "learnings": "Security engineering is mostly about what happens on the unhappy path: a replayed refresh token, a stripped-whitespace password, a rate limiter that reads app state before the app has started. The property tests found two real bugs the hand-written tests missed. I also learned to be honest in docs about what wasn't run — the Docker, K8s and Terraform layers were syntax-checked here and only run in CI, and the README says exactly that."
+  },
+  {
     "title": "Context Window Visualizer",
     "tagline": "Paste a prompt or drop a file and watch it fill the context window of seven current LLMs, with live token counts, RAG chunk math, and per-model cost.",
     "emoji": "🪟",
     "image": "assets/context-window-visualizer-project.gif",
-    "tags": ["JavaScript", "LLMs", "Context Engineering", "RAG", "vanilla JS"],
+    "tags": [
+      "JavaScript",
+      "LLMs",
+      "Context Engineering",
+      "RAG",
+      "vanilla JS"
+    ],
     "links": {
       "demo": "https://josh2106.github.io/context-window-visualizer/",
       "code": "https://github.com/Josh2106/context-window-visualizer"
     },
-    "featured": true,
+    "featured": false,
     "year": "2026",
     "role": "Solo build",
     "details": "Context engineering — figuring out what actually fits in an LLM's context window, and what it costs to put it there — is one of the least visual parts of building with LLMs. This tool makes it visual: paste or drop any text and it estimates the token count client-side, then renders live fill bars for GPT-5.4, GPT-5.4 Pro, Claude Opus 4.6, Claude Sonnet 4.6, Gemini 3.1 Pro, DeepSeek V4, and Llama 4 Scout — each with real context limits and public per-token pricing. A RAG chunk simulator lets you set a chunk size and a reserved token budget for system prompt + history, then instantly see how many retrieval chunks your text becomes and whether each model's window can hold all of them.",
@@ -21,10 +173,22 @@
       "Fully static, zero-backend — runs entirely in the browser, nothing typed or dropped is ever sent anywhere"
     ],
     "metrics": [
-      { "label": "Models compared", "value": "7" },
-      { "label": "Context range", "value": "128K–10M" },
-      { "label": "Backend calls", "value": "0" },
-      { "label": "Dependencies", "value": "0" }
+      {
+        "label": "Models compared",
+        "value": "7"
+      },
+      {
+        "label": "Context range",
+        "value": "128K–10M"
+      },
+      {
+        "label": "Backend calls",
+        "value": "0"
+      },
+      {
+        "label": "Dependencies",
+        "value": "0"
+      }
     ],
     "learnings": "The honest part of this build was admitting the token estimator isn't a real tokenizer — so the UI says so, upfront, rather than presenting a heuristic as ground truth. Building the RAG chunk simulator also clarified something non-obvious: 'does it fit' isn't just about context size, it's about context size minus whatever you're already spending on system prompt and conversation history, which is the number that actually matters in production."
   },
@@ -33,12 +197,18 @@
     "tagline": "Interactive playground that implements backpropagation from scratch in TypeScript — watch neural networks learn decision boundaries in real-time.",
     "emoji": "🧪",
     "image": "assets/synapse-project.mp4",
-    "tags": ["TypeScript", "Next.js", "Canvas API", "Backpropagation", "Framer Motion"],
+    "tags": [
+      "TypeScript",
+      "Next.js",
+      "Canvas API",
+      "Backpropagation",
+      "Framer Motion"
+    ],
     "links": {
       "demo": "https://synapse-lab.vercel.app",
       "code": "https://github.com/Josh2106/synapse"
     },
-    "featured": true,
+    "featured": false,
     "year": "2026",
     "role": "Solo build",
     "details": "A neural network laboratory built entirely from scratch — no TensorFlow, no PyTorch, just raw TypeScript implementing forward propagation, backpropagation, and gradient descent. Users configure network architecture (layers, neurons, activation functions), pick a dataset, and watch the decision boundary evolve in real-time as the network trains.",
@@ -50,10 +220,22 @@
       "5 procedural datasets (XOR, Spiral, Moons, Circle, Gaussian) with configurable architecture up to 5 hidden layers"
     ],
     "metrics": [
-      { "label": "ML Libraries", "value": "0" },
-      { "label": "Predictions/frame", "value": "6,400" },
-      { "label": "Max layers", "value": "5" },
-      { "label": "Datasets", "value": "5" }
+      {
+        "label": "ML Libraries",
+        "value": "0"
+      },
+      {
+        "label": "Predictions/frame",
+        "value": "6,400"
+      },
+      {
+        "label": "Max layers",
+        "value": "5"
+      },
+      {
+        "label": "Datasets",
+        "value": "5"
+      }
     ],
     "learnings": "Building backpropagation from scratch forces you to understand every derivative in the chain rule — there's no loss.backward() to hide behind. The hardest part wasn't the math; it was debugging vanishing gradients and realizing the sigmoid output layer needed separate derivative handling from hidden layers."
   },
@@ -62,7 +244,14 @@
     "tagline": "End-to-end AI system that replays historical F1 races with a learned pit-strategy model and live LLM commentary.",
     "emoji": "🏎️",
     "image": "assets/f1-project.mp4",
-    "tags": ["Python", "XGBoost", "Llama 3.3", "Groq", "FastF1", "vanilla JS"],
+    "tags": [
+      "Python",
+      "XGBoost",
+      "Llama 3.3",
+      "Groq",
+      "FastF1",
+      "vanilla JS"
+    ],
     "links": {
       "demo": "https://josh2106.github.io/f1-ai-race-engineer/",
       "code": "https://github.com/Josh2106/f1-ai-race-engineer"
@@ -79,10 +268,22 @@
       "Honest debugging: discovered non-monotonic tyre curves were a visualization bug, not a model bug — held lap_number constant to isolate pure tyre-age effect"
     ],
     "metrics": [
-      { "label": "Test MAE", "value": "0.485s" },
-      { "label": "Training laps", "value": "11k+" },
-      { "label": "Strategy lap delta", "value": "±3" },
-      { "label": "Site weight", "value": "150KB" }
+      {
+        "label": "Test MAE",
+        "value": "0.485s"
+      },
+      {
+        "label": "Training laps",
+        "value": "11k+"
+      },
+      {
+        "label": "Strategy lap delta",
+        "value": "±3"
+      },
+      {
+        "label": "Site weight",
+        "value": "150KB"
+      }
     ],
     "learnings": "An 'AI' recommendation is just search + a learned cost function + honest evaluation. The hard part isn't the model — it's the data cleaning (fuel-correcting lap times, dropping Safety Car laps), the perf optimization (batching predictions), and being honest about what your metrics actually mean."
   },
@@ -91,7 +292,14 @@
     "tagline": "Hardware-software integrated system that detects vehicle crashes and traffic congestion in real time using IoT sensors.",
     "emoji": "🚦",
     "image": null,
-    "tags": ["Python", "Arduino", "Ultrasonic Sensors", "IR Sensors", "IoT", "Embedded Systems"],
+    "tags": [
+      "Python",
+      "Arduino",
+      "Ultrasonic Sensors",
+      "IR Sensors",
+      "IoT",
+      "Embedded Systems"
+    ],
     "links": {
       "demo": null,
       "code": null
@@ -114,7 +322,12 @@
     "tagline": "NLP system that evaluates a person's stress level from written daily reflections and generates a quantitative stress score.",
     "emoji": "🧠",
     "image": null,
-    "tags": ["Python", "NLP", "Text Analysis", "Machine Learning"],
+    "tags": [
+      "Python",
+      "NLP",
+      "Text Analysis",
+      "Machine Learning"
+    ],
     "links": {
       "demo": null,
       "code": null
@@ -137,7 +350,14 @@
     "tagline": "Python computer vision system that identifies animal species from live camera feeds, video files, and static images.",
     "emoji": "🐾",
     "image": null,
-    "tags": ["Python", "OpenCV", "MediaPipe", "Computer Vision", "Deep Learning", "Object Detection"],
+    "tags": [
+      "Python",
+      "OpenCV",
+      "MediaPipe",
+      "Computer Vision",
+      "Deep Learning",
+      "Object Detection"
+    ],
     "links": {
       "demo": null,
       "code": null
@@ -160,7 +380,12 @@
     "tagline": "Console-based ticket booking system built from scratch in Python using core OOP principles.",
     "emoji": "🎟️",
     "image": null,
-    "tags": ["Python", "OOP", "Data Structures", "File Handling"],
+    "tags": [
+      "Python",
+      "OOP",
+      "Data Structures",
+      "File Handling"
+    ],
     "links": {
       "demo": null,
       "code": null
@@ -183,7 +408,11 @@
     "tagline": "Web application for insurance claim management — built as a full-stack project with a clean UI.",
     "emoji": "📋",
     "image": null,
-    "tags": ["HTML", "CSS", "JavaScript"],
+    "tags": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
     "links": {
       "demo": null,
       "code": "https://github.com/Josh2106/claimstream"
@@ -205,7 +434,11 @@
     "tagline": "Full-stack database management system built with TypeScript — relational data modelling and CRUD operations.",
     "emoji": "🗄️",
     "image": null,
-    "tags": ["TypeScript", "SQL", "Database Design"],
+    "tags": [
+      "TypeScript",
+      "SQL",
+      "Database Design"
+    ],
     "links": {
       "demo": null,
       "code": "https://github.com/Josh2106/dbms-project"
@@ -227,7 +460,13 @@
     "tagline": "3D tic-tac-toe built with React, React Three Fiber, and react-spring — a 2D classic made genuinely spatial.",
     "emoji": "⭕",
     "image": "assets/xoxo-project.mp4",
-    "tags": ["TypeScript", "React", "React Three Fiber", "react-spring", "3D"],
+    "tags": [
+      "TypeScript",
+      "React",
+      "React Three Fiber",
+      "react-spring",
+      "3D"
+    ],
     "links": {
       "demo": null,
       "code": "https://github.com/Josh2106/xoxogame"

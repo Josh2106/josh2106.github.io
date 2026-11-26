@@ -63,7 +63,7 @@
     height: 11in;
     background: var(--bg);
     margin: 0 auto;
-    padding: 0.3in 0.4in;
+    padding: 0.25in 0.4in;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
     color: var(--ink);
     font-size: 9pt;
@@ -90,7 +90,7 @@
   .contact-line .sep { margin: 0 5px; color: var(--ink-muted); }
 
   /* SECTION */
-  .sec { margin-top: 7px; }
+  .sec { margin-top: 5px; }
   .sec-title {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 9.5pt;
@@ -104,7 +104,7 @@
   }
 
   /* ENTRY */
-  .entry { margin-bottom: 5px; break-inside: avoid; }
+  .entry { margin-bottom: 4px; break-inside: avoid; }
   .entry:last-child { margin-bottom: 0; }
   .entry-head {
     display: flex;
@@ -238,6 +238,42 @@
   <div class="sec">
     <div class="sec-title">Projects</div>
 
+    <!-- 0a. lsmkv -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">lsmkv &mdash; LSM-Tree Key-Value Store &nbsp;&mdash;&nbsp; <em>Rust, tokio, Redis Protocol</em></span>
+        <span class="entry-date"><a href="https://github.com/Josh2106/lsmkv" target="_blank">source</a></span>
+      </div>
+      <ul>
+        <li>Storage engine from scratch: CRC-checksummed WAL, memtable, bloom-filtered SSTables, background <strong>leveled compaction</strong>, manifest log, and a tokio RESP2 server that Redis clients can talk to.</li>
+        <li>Crash safety proven by killing the real server mid-write and recovering; model-based tests against a BTreeMap oracle. <strong>2.6M reads/s</strong> on bloom misses, 662K random reads/s on 4 threads; 92 tests.</li>
+      </ul>
+    </div>
+
+    <!-- 0b. raftlog -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">raftlog &mdash; Raft Consensus &nbsp;&mdash;&nbsp; <em>Go, Distributed Systems</em></span>
+        <span class="entry-date"><a href="https://github.com/Josh2106/raftlog" target="_blank">source</a></span>
+      </div>
+      <ul>
+        <li>Raft from the paper as a deterministic state machine: pre-vote, pipelined replication with fast backtracking, Figure-8 commit rule, <strong>ReadIndex linearizable reads</strong>, snapshots, membership changes, crash-safe WAL; zero dependencies.</li>
+        <li>Verified by a seeded chaos simulator (<strong>300 seeds</strong>: partitions, drops, reorders, crashes), MIT 6.5840 test ports, a linearizability checker and mutation testing (<strong>6/6 mutants caught</strong>); ~660K commits/s in-memory.</li>
+      </ul>
+    </div>
+
+    <!-- 0c. VaultGate -->
+    <div class="entry">
+      <div class="entry-head">
+        <span class="entry-title">VaultGate &mdash; Secure Secrets &amp; API-Key Platform &nbsp;&mdash;&nbsp; <em>Python, FastAPI, PostgreSQL, Docker, K8s</em></span>
+        <span class="entry-date"><a href="https://github.com/Josh2106/vaultgate" target="_blank">source</a></span>
+      </div>
+      <ul>
+        <li>Multi-tenant security API: Argon2id + TOTP, <strong>EdDSA JWTs with key rotation</strong>, refresh-token reuse detection, RBAC, scoped API keys, <strong>AES-256-GCM envelope encryption</strong>, hash-chained audit log, rate limiting, OpenTelemetry.</li>
+        <li>STRIDE threat model mapped to OWASP API Top 10; <strong>206 tests, 97.7% coverage</strong>, mypy --strict; multi-stage Docker, hardened Kubernetes manifests, Terraform ECS skeleton, CI with pip-audit and Trivy.</li>
+      </ul>
+    </div>
+
     <!-- 1. F1 AI Race Engineer -->
     <div class="entry">
       <div class="entry-head">
@@ -250,42 +286,6 @@
       </ul>
     </div>
 
-    <!-- 2. Context Window Visualizer -->
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">Context Window Visualizer &nbsp;&mdash;&nbsp; <em>JavaScript, LLM Tokenization, RAG</em></span>
-        <span class="entry-date"><a href="https://josh2106.github.io/context-window-visualizer/" target="_blank">live demo</a></span>
-      </div>
-      <ul>
-        <li>Interactive context-engineering tool comparing <strong>7 current LLMs</strong> (GPT-5.4, Claude Opus 4.6, Gemini 3.1 Pro, Llama 4 Scout) across <strong>128K&ndash;10M token</strong> windows &mdash; hand-calibrated a client-side token estimator with zero tokenizer dependencies.</li>
-        <li>RAG chunk simulator computes how many retrieval chunks survive a reserved system-prompt/history budget per model, with live per-token cost math; fully static and zero-backend, live on GitHub Pages.</li>
-      </ul>
-    </div>
-
-    <!-- 3. Synapse -->
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">Synapse &mdash; Neural Network Laboratory &nbsp;&mdash;&nbsp; <em>TypeScript, Next.js, Canvas API</em></span>
-        <span class="entry-date"><a href="https://github.com/Josh2106/synapse" target="_blank">source</a></span>
-      </div>
-      <ul>
-        <li>Built a complete neural network <strong>from scratch in TypeScript</strong> &mdash; forward propagation, backpropagation, SGD &mdash; with zero ML library dependencies. Configurable architectures up to 5 hidden layers &times; 12 neurons.</li>
-        <li>Real-time decision boundary visualization renders <strong>6,400 predictions/frame</strong> on an 80&times;80 Canvas grid at 60fps; 5 procedural datasets (XOR, Spiral, Moons, Circle, Gaussian) with live hyperparameter controls.</li>
-      </ul>
-    </div>
-
-    <!-- 3. Deepfake Detector -->
-    <div class="entry">
-      <div class="entry-head">
-        <span class="entry-title">AI Image Detector &mdash; Chrome Extension &nbsp;&mdash;&nbsp; <em>Python, ONNX Runtime, Vision Transformer</em></span>
-        <span class="entry-date"><a href="https://github.com/Josh2106/deepfake-detector" target="_blank">source</a></span>
-      </div>
-      <ul>
-        <li>Chrome extension flagging AI-generated images on any webpage with inference running <strong>entirely in-browser</strong> via ONNX Runtime Web &mdash; no data leaves the user's machine.</li>
-        <li>Exported Vision Transformer (Hugging Face) to ONNX and applied <strong>INT8 dynamic quantization</strong> (350MB &rarr; 90MB); full pipeline with background service worker, content script injection, and popup UI.</li>
-      </ul>
-    </div>
-
   </div>
 
   <!-- TECHNICAL SKILLS -->
@@ -293,7 +293,15 @@
     <div class="sec-title">Technical Skills</div>
     <div class="skills-row">
       <div class="skills-label">Languages</div>
-      <div class="skills-value">Python, C, C++, Java, JavaScript, TypeScript, SQL</div>
+      <div class="skills-value">Python, Rust, Go, C, C++, Java, JavaScript, TypeScript, SQL</div>
+    </div>
+    <div class="skills-row">
+      <div class="skills-label">Systems &amp; Backend</div>
+      <div class="skills-value">Storage Engines (LSM-tree, WAL, compaction), Raft Consensus, Linearizability, Concurrency (tokio, goroutines), FastAPI, SQLAlchemy, PostgreSQL, Redis, REST API Design</div>
+    </div>
+    <div class="skills-row">
+      <div class="skills-label">Security</div>
+      <div class="skills-value">JWT/EdDSA, OAuth2, Argon2id, AES-GCM Envelope Encryption, RBAC, Threat Modelling (STRIDE), OWASP API Top 10, Audit Logging</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">AI / ML</div>
@@ -304,16 +312,12 @@
       <div class="skills-value">Groq, Llama 3.3 70B, OpenAI API, Prompt Engineering, RAG, Context Engineering, FastAPI</div>
     </div>
     <div class="skills-row">
-      <div class="skills-label">Computer Vision</div>
-      <div class="skills-value">OpenCV, MediaPipe, Vision Transformers, ONNX export &amp; quantization, Object Detection</div>
-    </div>
-    <div class="skills-row">
-      <div class="skills-label">Embedded / IoT</div>
-      <div class="skills-value">Arduino, Microcontrollers, Ultrasonic / IR / Vibration Sensors, Sensor Fusion</div>
+      <div class="skills-label">CV &amp; Embedded</div>
+      <div class="skills-value">OpenCV, MediaPipe, Vision Transformers, ONNX quantization, Object Detection &middot; Arduino, Sensor Fusion</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">DevOps &amp; Cloud</div>
-      <div class="skills-value">CI/CD, Cloud Infrastructure, Deployment Automation, Monitoring, System Administration, Linux</div>
+      <div class="skills-value">Docker, Kubernetes, Terraform, GitHub Actions CI/CD, OpenTelemetry, Prometheus/Grafana, Deployment Automation, Linux</div>
     </div>
     <div class="skills-row">
       <div class="skills-label">Web &amp; Tools</div>
@@ -354,20 +358,15 @@
   <div class="sec">
     <div class="sec-title">Certifications</div>
     <div class="compact-list">
-      <strong>NPTEL (IIT Madras):</strong> Information Retrieval &nbsp;&middot;&nbsp; Cyber Security &amp; Privacy &nbsp;&middot;&nbsp; English for Competitive Exams &nbsp;&nbsp;|&nbsp;&nbsp;
+      <strong>NPTEL (IIT Madras):</strong> Information Retrieval &nbsp;&middot;&nbsp; Cyber Security &amp; Privacy &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>Infosys Springboard:</strong> Types of AI &nbsp;&middot;&nbsp; Python Data Analysis &amp; Visualization &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>Cisco:</strong> Intro to CyberSecurity &nbsp;&middot;&nbsp; Python Essentials &nbsp;&middot;&nbsp; Cybersecurity Essentials &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>Scaler:</strong> DBMS &mdash; Fundamentals &amp; Advanced Concepts &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>Great Learning:</strong> Generative AI &nbsp;&nbsp;|&nbsp;&nbsp;
-      <strong>AppSquadz:</strong> DevOps Internship Completion
+      <strong>AppSquadz:</strong> DevOps Internship Completion &nbsp;&nbsp;|&nbsp;&nbsp;
+      <strong>Languages:</strong> English &nbsp;&middot;&nbsp; Hindi
     </div>
   </div>
 
-  <!-- LANGUAGES -->
-  <div class="sec">
-    <div class="sec-title">Languages</div>
-    <div class="compact-list">English &nbsp;&middot;&nbsp; Hindi</div>
-  </div>
 
 </div>
 
