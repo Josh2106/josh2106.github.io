@@ -3,7 +3,7 @@
     "title": "Quill — Compiler for a Typed Language",
     "tagline": "A C++20 compiler for a small statically-typed language: Pratt parser, type checker, SSA IR, optimizer, linear-scan x86-64 backend and a bytecode VM with GC — with differential fuzzing proving native and VM agree.",
     "emoji": "⚙️",
-    "image": null,
+    "image": "assets/quill-project.mp4",
     "tags": [
       "C++20",
       "Compilers",
@@ -51,7 +51,7 @@
     "title": "NetSentinel — Network Intrusion Detection",
     "tagline": "Defensive IDS combining a Suricata-style rule engine with ML anomaly detection on network flows, a pcap flow assembler with CICFlowMeter-style features, and a live WebSocket dashboard.",
     "emoji": "🛡️",
-    "image": null,
+    "image": "assets/netsentinel-project.mp4",
     "tags": [
       "Python",
       "Cybersecurity",
@@ -99,7 +99,7 @@
     "title": "ragcheck — RAG Evaluation Framework",
     "tagline": "A typed Python library to benchmark and regression-test RAG pipelines: pluggable chunkers, BM25/dense/hybrid retrievers, retrieval and generation metrics, LLM-as-judge, a CI regression gate and HTML reports.",
     "emoji": "📐",
-    "image": null,
+    "image": "assets/ragcheck-project.mp4",
     "tags": [
       "Python",
       "LLMs",
@@ -147,7 +147,7 @@
     "title": "lsmkv — LSM-Tree Key-Value Store",
     "tagline": "Persistent key-value store in Rust with an LSM-tree storage engine and a Redis-protocol server — WAL, bloom-filtered SSTables, leveled compaction, and crash-recovery tests that kill the real server mid-write.",
     "emoji": "🗃️",
-    "image": null,
+    "image": "assets/lsmkv-project.mp4",
     "tags": [
       "Rust",
       "Storage Engines",
@@ -195,7 +195,7 @@
     "title": "raftlog — Raft Consensus in Go",
     "tagline": "Raft consensus implemented from the paper in dependency-free Go: pre-vote, pipelined replication, ReadIndex reads, snapshots, membership changes — verified by a deterministic chaos simulator, a linearizability checker and mutation testing.",
     "emoji": "🗳️",
-    "image": null,
+    "image": "assets/raftlog-project.mp4",
     "tags": [
       "Go",
       "Distributed Systems",
@@ -243,7 +243,7 @@
     "title": "VaultGate — Secure Secrets & API-Key Platform",
     "tagline": "Production-grade multi-tenant API for secrets and API-key management: EdDSA JWTs with key rotation, refresh-token reuse detection, RBAC, envelope encryption, a tamper-evident audit log, rate limiting and OpenTelemetry — 206 tests, 97.7% coverage.",
     "emoji": "🔐",
-    "image": null,
+    "image": "assets/vaultgate-project.mp4",
     "tags": [
       "Python",
       "FastAPI",
